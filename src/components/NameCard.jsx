@@ -90,19 +90,18 @@ export default function NameCard({
       style={{ height: '100%' }}
     >
       <Box
+        className="luxury-corner-tick"
         sx={{
-          p: { xs: 2.4, sm: 2.8 },
+          p: { xs: 2.2, sm: 2.8 },
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
           bgcolor: custom.cardWhite,
           borderRadius: '2px', // Sharp architectural lines
-          border: `1px solid ${isFavorite ? alpha(accentColor, 0.45) : custom.borderLight}`,
-          boxShadow: isDark
-            ? '0 2px 8px rgba(0,0,0,0.4)'
-            : '0 2px 8px rgba(0,0,0,0.02)',
+          border: `1px solid ${isFavorite ? alpha(accentColor, 0.5) : custom.borderLight}`,
+          boxShadow: custom.cardShadow,
           position: 'relative',
-          transition: 'all 0.22s ease',
+          transition: 'all 0.24s cubic-bezier(0.4, 0, 0.2, 1)',
           '&::before': {
             content: '""',
             position: 'absolute',
@@ -113,30 +112,29 @@ export default function NameCard({
             background: isGirl
               ? 'linear-gradient(90deg, #FF2E93 0%, #E91E8E 100%)'
               : 'linear-gradient(90deg, #00AEEF 0%, #008CA8 100%)',
-            opacity: isFavorite ? 1 : 0.6,
+            opacity: isFavorite ? 1 : 0.65,
             transition: 'opacity 0.2s ease',
           },
           '&:hover': {
-            boxShadow: isDark
-              ? '0 8px 24px rgba(0,0,0,0.5)'
-              : '0 8px 24px rgba(0,0,0,0.06)',
+            boxShadow: custom.cardHoverShadow,
             borderColor: accentColor,
             '&::before': { opacity: 1 },
           },
         }}
       >
         {/* Top Header Row */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1.2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8, minWidth: 0 }}>
             <Typography
               variant="h5"
               sx={{
                 fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
                 fontWeight: 700,
-                fontSize: { xs: '1.28rem', sm: '1.42rem' },
+                fontSize: { xs: '1.24rem', sm: '1.42rem' },
                 lineHeight: 1.2,
                 color: 'text.primary',
                 letterSpacing: '-0.01em',
+                wordBreak: 'break-word',
               }}
             >
               {name}

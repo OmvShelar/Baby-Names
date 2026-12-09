@@ -50,7 +50,9 @@ const sharedPalette = {
 
   // Neutrals - Luminous Alabaster & Clean Slate
   softCream: '#F8FAFC',
+  backgroundWarm: '#F8FAFC',
   cardWhite: '#FFFFFF',
+  surfaceElevated: '#FFFFFF',
   borderLight: '#E2E8F0',
   borderSubtle: '#F1F5F9',
   borderGold: 'rgba(0, 140, 168, 0.35)',
@@ -63,8 +65,10 @@ const sharedPalette = {
   // Hero Gradients & Atmospheric Glows
   heroGradientStart: '#F0F9FC',
   heroGradientEnd: '#FFF5F9',
-  sectionAlt: '#F8FAFC',
+  sectionAlt: '#F1F5F9',
   searchBorder: '#CBD5E1',
+  cardShadow: '0 2px 12px rgba(15, 23, 42, 0.04)',
+  cardHoverShadow: '0 14px 32px -8px rgba(0, 140, 168, 0.14), 0 4px 12px rgba(233, 30, 142, 0.06)',
 };
 
 const baseThemeOptions = {
@@ -132,7 +136,8 @@ const baseThemeOptions = {
         root: {
           borderRadius: 2,
           border: '1px solid #E2E8F0',
-          transition: 'all 0.22s ease',
+          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.03)',
+          transition: 'all 0.24s cubic-bezier(0.4, 0, 0.2, 1)',
         },
       },
     },
@@ -255,18 +260,21 @@ export const darkTheme = createTheme({
     warning: { main: '#F59E0B' },
     custom: {
       ...sharedPalette,
-      softCream: '#0A131C',
-      backgroundWarm: '#0A131C',
-      cardWhite: '#111F2D',
-      heroGradientStart: '#0A131C',
-      heroGradientEnd: '#132130',
-      sectionAlt: '#0E1924',
+      softCream: '#091119',
+      backgroundWarm: '#091119',
+      cardWhite: '#0F1B27',
+      surfaceElevated: '#152433',
+      heroGradientStart: '#091119',
+      heroGradientEnd: '#12202E',
+      sectionAlt: '#0C1620',
       textPrimary: '#F8FAFC',
       textSecondary: '#94A3B8',
       textTertiary: '#64748B',
       borderLight: 'rgba(226, 232, 240, 0.1)',
       borderSubtle: 'rgba(226, 232, 240, 0.05)',
-      searchBorder: 'rgba(0, 174, 239, 0.25)',
+      searchBorder: 'rgba(0, 174, 239, 0.28)',
+      cardShadow: '0 4px 16px rgba(0, 0, 0, 0.35)',
+      cardHoverShadow: '0 14px 32px -6px rgba(0, 174, 239, 0.18), 0 4px 14px rgba(233, 30, 142, 0.12)',
     },
   },
   components: {

@@ -43,8 +43,10 @@ export default function Footer() {
       ],
     },
     {
-      title: 'Atelier Concierge',
+      title: 'Atelier & Legal',
       links: [
+        { label: 'About Our Atelier', path: '/about' },
+        { label: 'Terms & Conditions', path: '/terms' },
         { icon: <FiPhone />, label: '(+91) 7796196502', href: 'tel:+917796196502' },
         { icon: <FiMail />, label: 'pickbabyname@gmail.com', href: 'mailto:pickbabyname@gmail.com' },
         { icon: <FiMapPin />, label: 'Kolhapur, Maharashtra, India' },
@@ -131,7 +133,7 @@ export default function Footer() {
 
           {/* Links Columns */}
           {footerSections.map((section) => (
-            <Grid item xs={6} sm={4} md={2.6} key={section.title}>
+            <Grid item xs={12} sm={4} md={2.6} key={section.title}>
               <Typography
                 variant="overline"
                 sx={{
@@ -202,17 +204,53 @@ export default function Footer() {
             gap: 2,
           }}
         >
-          <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', letterSpacing: '0.02em' }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', letterSpacing: '0.02em', textAlign: { xs: 'center', sm: 'left' } }}>
             © {new Date().getFullYear()} PickBaby Name Atelier. Crafted for discerning parents worldwide.
           </Typography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
-              Curated with
-            </Typography>
-            <FiligreeHeartIcon size={14} color="#E91E8E" filled />
-            <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
-              for life's greatest blessings
-            </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Box
+              component="button"
+              onClick={() => navigate('/about')}
+              sx={{
+                background: 'none',
+                border: 'none',
+                p: 0,
+                cursor: 'pointer',
+                color: 'text.secondary',
+                fontSize: '0.8rem',
+                fontFamily: '"Plus Jakarta Sans", sans-serif',
+                '&:hover': { color: custom.coral },
+              }}
+            >
+              About Us
+            </Box>
+            <Box component="span" sx={{ color: custom.borderLight }}>•</Box>
+            <Box
+              component="button"
+              onClick={() => navigate('/terms')}
+              sx={{
+                background: 'none',
+                border: 'none',
+                p: 0,
+                cursor: 'pointer',
+                color: 'text.secondary',
+                fontSize: '0.8rem',
+                fontFamily: '"Plus Jakarta Sans", sans-serif',
+                '&:hover': { color: custom.coral },
+              }}
+            >
+              Terms &amp; Conditions
+            </Box>
+            <Box component="span" sx={{ color: custom.borderLight, display: { xs: 'none', md: 'inline' } }}>•</Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+              <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+                Curated with
+              </Typography>
+              <FiligreeHeartIcon size={14} color="#E91E8E" filled />
+              <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem' }}>
+                for life&apos;s greatest blessings
+              </Typography>
+            </Box>
           </Box>
         </Box>
       </Container>

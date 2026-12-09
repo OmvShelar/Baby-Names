@@ -284,9 +284,10 @@ export default function Home() {
 
       {/* MASTERPIECE HERO SECTION */}
       <Box
+        className="atelier-grid-bg"
         sx={{
-          pt: { xs: 5, md: 8 },
-          pb: { xs: 6, md: 9 },
+          pt: { xs: 4, sm: 6, md: 8 },
+          pb: { xs: 5, sm: 7, md: 9 },
           background: `radial-gradient(ellipse 70% 50% at 50% -10%, ${alpha(custom.gold, 0.12)}, transparent), radial-gradient(ellipse 60% 40% at 85% 30%, ${alpha(custom.coral, 0.08)}, transparent), linear-gradient(180deg, ${custom.heroGradientStart} 0%, ${custom.heroGradientEnd} 100%)`,
           borderBottom: `1px solid ${custom.borderLight}`,
           position: 'relative',
@@ -339,7 +340,7 @@ export default function Home() {
                   <Typography
                     variant="h1"
                     sx={{
-                      fontSize: { xs: '2.5rem', sm: '3.4rem', md: '4.2rem' },
+                      fontSize: { xs: '2.1rem', sm: '3.2rem', md: '4.1rem' },
                       fontWeight: 700,
                       lineHeight: 1.12,
                       mb: 2,
@@ -1429,6 +1430,23 @@ export default function Home() {
               </AccordionDetails>
             </Accordion>
           ))}
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 5, flexWrap: 'wrap' }}>
+          <Button
+            variant="outlined"
+            endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
+            onClick={() => navigate('/about')}
+            sx={{ borderRadius: '2px' }}
+          >
+            About PickBaby Name Atelier
+          </Button>
+          <Button
+            variant="text"
+            onClick={() => navigate('/terms')}
+            sx={{ borderRadius: '2px', color: 'text.secondary', '&:hover': { color: custom.coral } }}
+          >
+            Terms &amp; Conditions
+          </Button>
         </Box>
       </Container>
     </Box>

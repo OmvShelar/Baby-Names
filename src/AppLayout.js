@@ -22,6 +22,8 @@ import ZodiacNames from './components/ZodiacNames';
 import Favorites from './components/Favorites';
 import Blogs from './components/Blogs';
 import BlogPost from './components/BlogPost';
+import AboutUs from './components/AboutUs';
+import TermsAndConditions from './components/TermsAndConditions';
 import { useFavorites } from './components/ui/FavoritesProvider';
 import BrandLogo from './components/ui/BrandLogo';
 import {
@@ -33,24 +35,28 @@ import {
   AstrologyCompassIcon,
   FeatherQuillIcon,
   FiligreeHeartIcon,
+  BrandCrestIcon,
+  VerifiedShieldIcon,
 } from './components/icons/CustomIcons';
 
 const NAV_ITEMS = [
-  { label: 'Home', path: '/', renderIcon: (active) => <ManorHomeIcon size={18} color={active ? '#FFFFFF' : 'currentColor'} /> },
-  { label: 'Boy Names', path: '/boy-names', renderIcon: (active) => <CrownPrinceIcon size={18} color={active ? '#FFFFFF' : '#008CA8'} /> },
-  { label: 'Girl Names', path: '/girl-names', renderIcon: (active) => <PrincessTiaraIcon size={18} color={active ? '#FFFFFF' : '#E91E8E'} /> },
-  { label: 'Indian Heritage', path: '/indian-names', renderIcon: (active) => <VedicLotusIcon size={18} color={active ? '#FFFFFF' : '#0D9488'} /> },
-  { label: 'Modern & Trendy', path: '/modern-names', renderIcon: (active) => <ModernSparkleIcon size={18} color={active ? '#FFFFFF' : '#00AEEF'} /> },
-  { label: 'Zodiac (Rashi)', path: '/zodiac-names', renderIcon: (active) => <AstrologyCompassIcon size={18} color={active ? '#FFFFFF' : '#D97706'} /> },
-  { label: 'Editorial Blogs', path: '/blogs', renderIcon: (active) => <FeatherQuillIcon size={18} color={active ? '#FFFFFF' : '#E91E8E'} />, isNew: true },
+  { label: 'Home', path: '/', renderIcon: (active) => <ManorHomeIcon size={17} color={active ? '#FFFFFF' : 'currentColor'} /> },
+  { label: 'Boy Names', path: '/boy-names', renderIcon: (active) => <CrownPrinceIcon size={17} color={active ? '#FFFFFF' : '#008CA8'} /> },
+  { label: 'Girl Names', path: '/girl-names', renderIcon: (active) => <PrincessTiaraIcon size={17} color={active ? '#FFFFFF' : '#E91E8E'} /> },
+  { label: 'Indian Heritage', path: '/indian-names', renderIcon: (active) => <VedicLotusIcon size={17} color={active ? '#FFFFFF' : '#0D9488'} /> },
+  { label: 'Modern', path: '/modern-names', renderIcon: (active) => <ModernSparkleIcon size={17} color={active ? '#FFFFFF' : '#00AEEF'} /> },
+  { label: 'Zodiac', path: '/zodiac-names', renderIcon: (active) => <AstrologyCompassIcon size={17} color={active ? '#FFFFFF' : '#D97706'} /> },
+  { label: 'Blogs', path: '/blogs', renderIcon: (active) => <FeatherQuillIcon size={17} color={active ? '#FFFFFF' : '#E91E8E'} />, isNew: true },
+  { label: 'About', path: '/about', renderIcon: (active) => <BrandCrestIcon size={17} /> },
 ];
 
 const WhatsAppButton = () => (
-  <motion.div
+  <Box
+    component={motion.div}
     initial={{ scale: 0 }}
     animate={{ scale: 1 }}
     transition={{ delay: 1, type: 'spring', stiffness: 200 }}
-    style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 1300 }}
+    sx={{ position: 'fixed', bottom: { xs: 16, sm: 24 }, right: { xs: 16, sm: 24 }, zIndex: 1300 }}
   >
     <Box title="Speak with a Baby Naming Specialist on WhatsApp">
       <IconButton
@@ -59,9 +65,9 @@ const WhatsAppButton = () => (
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         sx={{
-          width: 56,
-          height: 56,
-          borderRadius: 2, // Sharp architectural profile
+          width: { xs: 48, sm: 56 },
+          height: { xs: 48, sm: 56 },
+          borderRadius: '2px', // Sharp architectural profile
           background: 'linear-gradient(135deg, #1E7E34 0%, #125E27 100%)',
           color: '#FFFFFF',
           border: '1.5px solid rgba(0, 174, 239, 0.65)', // Cyan hairline rim
@@ -75,10 +81,10 @@ const WhatsAppButton = () => (
           transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
-        <MessageCircle size={26} />
+        <MessageCircle size={24} />
       </IconButton>
     </Box>
-  </motion.div>
+  </Box>
 );
 
 export default function AppLayout() {
@@ -147,7 +153,7 @@ export default function AppLayout() {
 
             {/* Desktop Navigation Links */}
             {!isMobile && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
                 {NAV_ITEMS.map((item) => {
                   const active = isActive(item.path);
                   return (
@@ -156,10 +162,11 @@ export default function AppLayout() {
                       onClick={() => navigate(item.path)}
                       startIcon={item.renderIcon(active)}
                       sx={{
-                        py: 0.75,
-                        px: 1.6,
-                        fontSize: '0.84rem',
+                        py: 0.7,
+                        px: { lg: 1.15, xl: 1.5 },
+                        fontSize: { lg: '0.8rem', xl: '0.84rem' },
                         letterSpacing: '0.02em',
+                        whiteSpace: 'nowrap',
                         borderRadius: '2px', // Sharp
                         color: active ? '#FFFFFF' : 'text.primary',
                         background: active
@@ -277,9 +284,10 @@ export default function AppLayout() {
         onClose={() => setMobileOpen(false)}
         PaperProps={{
           sx: {
-            width: 320,
+            width: { xs: '86vw', sm: 340 },
+            maxWidth: 360,
             bgcolor: custom.cardWhite,
-            p: 3,
+            p: { xs: 2.4, sm: 3 },
             borderLeft: `1px solid ${custom.borderLight}`,
           },
         }}
@@ -330,6 +338,33 @@ export default function AppLayout() {
           })}
 
           <ListItem
+            onClick={() => { navigate('/terms'); setMobileOpen(false); }}
+            sx={{
+              mb: 1,
+              cursor: 'pointer',
+              py: 1.1,
+              px: 1.8,
+              borderRadius: '2px',
+              bgcolor: isActive('/terms') ? alpha(custom.coral, 0.1) : 'transparent',
+              border: isActive('/terms') ? `1px solid ${alpha(custom.coral, 0.35)}` : '1px solid transparent',
+              '&:hover': { bgcolor: alpha(custom.coral, 0.06) },
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 34 }}>
+              <VerifiedShieldIcon size={18} color={isActive('/terms') ? '#008CA8' : 'currentColor'} />
+            </ListItemIcon>
+            <ListItemText
+              primary="Terms & Conditions"
+              primaryTypographyProps={{
+                fontSize: '0.9rem',
+                fontWeight: isActive('/terms') ? 700 : 500,
+                color: isActive('/terms') ? '#008CA8' : 'text.primary',
+              }}
+            />
+          </ListItem>
+
+          <ListItem
             onClick={() => { navigate('/favorites'); setMobileOpen(false); }}
             sx={{
               cursor: 'pointer',
@@ -376,6 +411,8 @@ export default function AppLayout() {
               <Route path="/zodiac-names" element={<ZodiacNames />} />
               <Route path="/blogs" element={<Blogs />} />
               <Route path="/blogs/:slug" element={<BlogPost />} />
+              <Route path="/about" element={<AboutUs />} />
+              <Route path="/terms" element={<TermsAndConditions />} />
               <Route path="/favorites" element={<Favorites />} />
             </Routes>
           </motion.div>
