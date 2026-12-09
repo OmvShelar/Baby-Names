@@ -122,43 +122,51 @@ export default function NameCard({
           },
         }}
       >
-        {/* Top Header Row */}
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1, mb: 1.2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.8, minWidth: 0 }}>
-            <Typography
-              variant="h5"
+        {/* Top Micro-Meta Row */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1, mb: 1.6, pb: 1.1, borderBottom: `1px solid ${custom.borderSubtle}` }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, minWidth: 0 }}>
+            <Box
               sx={{
-                fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
+                width: 7,
+                height: 7,
+                flexShrink: 0,
+                bgcolor: accentColor,
+              }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
                 fontWeight: 700,
-                fontSize: { xs: '1.24rem', sm: '1.42rem' },
-                lineHeight: 1.2,
-                color: 'text.primary',
-                letterSpacing: '-0.01em',
-                wordBreak: 'break-word',
+                fontSize: '0.7rem',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: accentColor,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
               }}
             >
-              {name}
+              {gender || 'Name'}{origin ? ` • ${origin}` : ''}
             </Typography>
+          </Box>
 
-            {/* Audio Listen Button with Classy Heraldic Chime */}
+          {/* Action Icons */}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3, flexShrink: 0 }}>
             <Tooltip title={isPlaying ? 'Pronouncing...' : `Listen: pronunciation of "${name}"`}>
               <IconButton
                 size="small"
                 onClick={handleSpeak}
                 sx={{
-                  p: 0.4,
+                  p: 0.5,
                   borderRadius: '2px',
                   bgcolor: isPlaying ? accentBg : 'transparent',
                   '&:hover': { bgcolor: accentBg },
                 }}
               >
-                <AudioChimeIcon size={16} color={isPlaying ? '#00AEEF' : 'var(--text-secondary)'} />
+                <AudioChimeIcon size={15} color={isPlaying ? '#00AEEF' : 'var(--text-secondary)'} />
               </IconButton>
             </Tooltip>
-          </Box>
 
-          {/* Action Icons */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
             <Tooltip title={copied ? 'Copied to clipboard' : 'Copy name'}>
               <IconButton
                 size="small"
@@ -167,14 +175,13 @@ export default function NameCard({
                   p: 0.5,
                   borderRadius: '2px',
                   color: copied ? 'success.main' : 'text.secondary',
-                  '&:hover': { color: 'text.primary' },
+                  '&:hover': { color: 'text.primary', bgcolor: alpha(accentColor, 0.06) },
                 }}
               >
-                {copied ? <Check sx={{ fontSize: 16 }} /> : <Share sx={{ fontSize: 15 }} />}
+                {copied ? <Check sx={{ fontSize: 15 }} /> : <Share sx={{ fontSize: 14 }} />}
               </IconButton>
             </Tooltip>
 
-            {/* Classy Filigree Heart Shortlist Button */}
             <Tooltip title={isFavorite ? 'Remove from shortlist' : 'Add to shortlist'}>
               <IconButton
                 size="small"
@@ -185,16 +192,33 @@ export default function NameCard({
                   bgcolor: isFavorite ? alpha('#E91E8E', 0.12) : 'transparent',
                   '&:hover': {
                     bgcolor: alpha('#E91E8E', 0.16),
-                    transform: 'scale(1.1)',
+                    transform: 'scale(1.08)',
                   },
                   transition: 'all 0.18s ease',
                 }}
               >
-                <FiligreeHeartIcon size={18} color="#E91E8E" filled={Boolean(isFavorite)} />
+                <FiligreeHeartIcon size={17} color="#E91E8E" filled={Boolean(isFavorite)} />
               </IconButton>
             </Tooltip>
           </Box>
         </Box>
+
+        {/* Primary Name Display */}
+        <Typography
+          variant="h5"
+          sx={{
+            fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
+            fontWeight: 700,
+            fontSize: { xs: '1.35rem', sm: '1.52rem' },
+            lineHeight: 1.18,
+            color: 'text.primary',
+            letterSpacing: '-0.01em',
+            wordBreak: 'break-word',
+            mb: 1,
+          }}
+        >
+          {name}
+        </Typography>
 
         {/* Meaning in Cormorant Garamond Editorial Typography */}
         {meaning && (

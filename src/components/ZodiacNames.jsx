@@ -177,7 +177,7 @@ export default function ZodiacNames() {
       {/* Names Grid */}
       <Container maxWidth="lg" sx={{ py: 4 }}>
         {filteredNames.length === 0 ? (
-          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: 4, bgcolor: custom.cardWhite }}>
+          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: '2px', bgcolor: custom.cardWhite }}>
             <Star sx={{ fontSize: 56, color: alpha('#8B5CF6', 0.3), mb: 2 }} />
             <Typography variant="h5" sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, mb: 1 }}>
               No astrological names found

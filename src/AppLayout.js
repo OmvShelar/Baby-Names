@@ -108,79 +108,59 @@ export default function AppLayout() {
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default', transition: 'background-color 0.3s ease' }}>
-      {/* Top Navbar with Prestige Announcement Ribbon */}
+      {/* Clean Single-Row Modern Architectural Navbar */}
       <AppBar
         position="fixed"
         elevation={0}
         sx={{
-          bgcolor: isDarkMode ? alpha('#0A131C', 0.94) : alpha('#F8FAFC', 0.96),
+          bgcolor: isDarkMode ? alpha('#091119', 0.92) : alpha('#FFFFFF', 0.94),
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           borderBottom: `1px solid ${custom.borderLight}`,
           zIndex: 1100,
         }}
       >
-        {/* Prestige Announcement Ribbon */}
-        <Box
-          sx={{
-            background: isDarkMode
-              ? 'linear-gradient(90deg, #09121B 0%, #102130 50%, #09121B 100%)'
-              : 'linear-gradient(90deg, #071724 0%, #0A263D 50%, #071724 100%)',
-            color: '#FFFFFF',
-            py: 0.5,
-            px: 2,
-            borderBottom: '1px solid rgba(0, 174, 239, 0.3)',
-            display: { xs: 'none', sm: 'flex' },
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 1.2,
-            fontSize: '0.68rem',
-            fontFamily: '"Plus Jakarta Sans", sans-serif',
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            fontWeight: 700,
-          }}
-        >
-          <Box component="span" sx={{ color: '#00AEEF' }}>✦</Box>
-          <span>PickBaby Name Atelier • Over 50,000 Verified Vedic, Modern &amp; Astrological Names</span>
-          <Box component="span" sx={{ color: '#E91E8E' }}>✦</Box>
-        </Box>
-
         <Container maxWidth="xl">
-          <Toolbar disableGutters sx={{ height: 68, display: 'flex', justifyContent: 'space-between' }}>
+          <Toolbar disableGutters sx={{ height: 68, display: 'flex', justifyContent: 'space-between', gap: 2 }}>
             {/* Authentic Brand Logo */}
             <BrandLogo size="navbar" onClick={() => navigate('/')} />
 
-            {/* Desktop Navigation Links */}
+            {/* Desktop Navigation Links — Minimalist Text-First with Bottom Gradient Underline */}
             {!isMobile && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: { lg: 0.5, xl: 1.2 }, height: '100%' }}>
                 {NAV_ITEMS.map((item) => {
                   const active = isActive(item.path);
                   return (
                     <Button
                       key={item.path}
                       onClick={() => navigate(item.path)}
-                      startIcon={item.renderIcon(active)}
                       sx={{
-                        py: 0.7,
-                        px: { lg: 1.15, xl: 1.5 },
-                        fontSize: { lg: '0.8rem', xl: '0.84rem' },
+                        height: '100%',
+                        px: { lg: 1.1, xl: 1.4 },
+                        fontSize: { lg: '0.82rem', xl: '0.86rem' },
                         letterSpacing: '0.02em',
                         whiteSpace: 'nowrap',
-                        borderRadius: '2px', // Sharp
-                        color: active ? '#FFFFFF' : 'text.primary',
-                        background: active
-                          ? 'linear-gradient(135deg, #00AEEF 0%, #008CA8 100%)'
-                          : 'transparent',
+                        borderRadius: 0,
+                        position: 'relative',
+                        color: active ? (isDarkMode ? '#38BDF8' : '#008CA8') : 'text.primary',
                         fontWeight: active ? 700 : 500,
-                        border: active ? '1px solid #006B82' : '1px solid transparent',
-                        boxShadow: active ? '0 2px 10px rgba(0, 140, 168, 0.3)' : 'none',
+                        bgcolor: 'transparent',
+                        '&::after': active
+                          ? {
+                              content: '""',
+                              position: 'absolute',
+                              bottom: 0,
+                              left: 8,
+                              right: 8,
+                              height: '2.5px',
+                              background: 'linear-gradient(90deg, #00AEEF 0%, #E91E8E 100%)',
+                            }
+                          : {},
                         '&:hover': {
-                          bgcolor: active ? '#006B82' : alpha('#008CA8', 0.08),
-                          color: active ? '#FFFFFF' : '#008CA8',
-                          borderColor: active ? '#006B82' : alpha('#008CA8', 0.25),
+                          bgcolor: alpha('#008CA8', 0.05),
+                          color: isDarkMode ? '#38BDF8' : '#008CA8',
                         },
-                        transition: 'all 0.2s ease',
+                        transition: 'color 0.18s ease, background-color 0.18s ease',
                       }}
                     >
                       {item.label}
@@ -188,15 +168,16 @@ export default function AppLayout() {
                         <Box
                           component="span"
                           sx={{
-                            ml: 0.8,
-                            px: 0.6,
+                            ml: 0.7,
+                            px: 0.55,
                             py: 0.1,
-                            fontSize: '0.6rem',
+                            fontSize: '0.58rem',
                             fontWeight: 800,
                             letterSpacing: '0.08em',
                             borderRadius: '2px',
-                            bgcolor: active ? '#FFFFFF' : '#E91E8E',
-                            color: active ? '#008CA8' : '#FFFFFF',
+                            bgcolor: '#E91E8E',
+                            color: '#FFFFFF',
+                            lineHeight: 1.4,
                           }}
                         >
                           NEW
@@ -205,39 +186,38 @@ export default function AppLayout() {
                     </Button>
                   );
                 })}
+              </Box>
+            )}
 
-                {/* Favorites Button with Counter */}
+            {/* Actions: Favorites Shortlist, Theme Toggle & Mobile Menu */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              {!isMobile && (
                 <Button
                   onClick={() => navigate('/favorites')}
                   startIcon={
-                    <Badge badgeContent={favorites.length} color="secondary" sx={{ '& .MuiBadge-badge': { fontSize: '0.68rem', minWidth: 16, height: 16, bgcolor: '#E91E8E', color: '#fff' } }}>
-                      <FiligreeHeartIcon size={18} color={isActive('/favorites') ? '#FFFFFF' : favorites.length ? '#E91E8E' : 'currentColor'} filled={favorites.length > 0} />
+                    <Badge badgeContent={favorites.length} color="secondary" sx={{ '& .MuiBadge-badge': { fontSize: '0.66rem', minWidth: 16, height: 16, bgcolor: '#E91E8E', color: '#fff' } }}>
+                      <FiligreeHeartIcon size={17} color={isActive('/favorites') ? '#FFFFFF' : '#E91E8E'} filled={favorites.length > 0} />
                     </Badge>
                   }
                   sx={{
-                    ml: 0.8,
-                    py: 0.75,
-                    px: 1.8,
-                    fontSize: '0.84rem',
+                    py: 0.7,
+                    px: 1.6,
+                    fontSize: '0.82rem',
                     letterSpacing: '0.02em',
                     borderRadius: '2px',
-                    color: isActive('/favorites') ? '#FFFFFF' : favorites.length ? '#E91E8E' : 'text.secondary',
-                    bgcolor: isActive('/favorites') ? '#E91E8E' : alpha('#E91E8E', 0.08),
-                    border: isActive('/favorites') ? '1px solid #BD106F' : `1px solid ${alpha('#E91E8E', 0.25)}`,
-                    fontWeight: 600,
+                    color: isActive('/favorites') ? '#FFFFFF' : '#E91E8E',
+                    bgcolor: isActive('/favorites') ? '#E91E8E' : alpha('#E91E8E', 0.07),
+                    border: isActive('/favorites') ? '1px solid #BD106F' : `1px solid ${alpha('#E91E8E', 0.28)}`,
+                    fontWeight: 700,
                     '&:hover': {
-                      bgcolor: isActive('/favorites') ? '#BD106F' : alpha('#E91E8E', 0.15),
+                      bgcolor: isActive('/favorites') ? '#BD106F' : alpha('#E91E8E', 0.14),
                     },
                     transition: 'all 0.2s ease',
                   }}
                 >
-                  Favorites
+                  Shortlist
                 </Button>
-              </Box>
-            )}
-
-            {/* Actions: Theme Toggle & Mobile Menu */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              )}
               <IconButton
                 onClick={toggleTheme}
                 aria-label="Toggle dark/light mode"
@@ -393,7 +373,7 @@ export default function AppLayout() {
       </Drawer>
 
       {/* Main Content Area */}
-      <Box sx={{ flexGrow: 1, pt: { xs: '68px', sm: '96px' } }}>
+      <Box sx={{ flexGrow: 1, pt: '68px' }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}

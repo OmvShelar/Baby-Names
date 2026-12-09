@@ -163,7 +163,7 @@ export default function IndianNames() {
       {/* Names Grid */}
       <Container maxWidth="lg" sx={{ py: 4 }}>
         {filteredNames.length === 0 ? (
-          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: 4, bgcolor: custom.cardWhite }}>
+          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: '2px', bgcolor: custom.cardWhite }}>
             <Public sx={{ fontSize: 56, color: alpha('#F59E0B', 0.3), mb: 2 }} />
             <Typography variant="h5" sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, mb: 1 }}>
               No Indian names match your search

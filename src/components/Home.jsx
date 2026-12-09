@@ -18,6 +18,7 @@ import {
   Paper,
   IconButton,
   Tooltip,
+  Divider,
 } from '@mui/material';
 import {
   Search,
@@ -34,6 +35,7 @@ import { namesDatabase } from '../data/data';
 import { blogPosts } from '../data/blogsData';
 import { useFavorites } from './ui/FavoritesProvider';
 import BoyGirlShowcase from './ui/BoyGirlShowcase';
+import NameCard from './NameCard';
 import SEO from './SEO';
 import {
   BrandCrestIcon,
@@ -43,14 +45,13 @@ import {
   ModernSparkleIcon,
   AstrologyCompassIcon,
   FeatherQuillIcon,
-  VerifiedShieldIcon,
   AudioChimeIcon,
   FiligreeHeartIcon,
 } from './icons/CustomIcons';
 
 const fadeInUp = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.34, ease: 'easeOut' } },
 };
 
 const SPOTLIGHT_NAMES = [
@@ -191,16 +192,72 @@ export default function Home() {
     }
   };
 
-  const categories = [
-    { num: 'I', name: 'Royal Boy Names', desc: 'Noble, valorous & enduring titles for your prince', icon: <CrownPrinceIcon size={24} color="#008CA8" />, path: '/boy-names', count: '25,000+', color: '#008CA8', bg: alpha('#008CA8', 0.08) },
-    { num: 'II', name: 'Graceful Girl Names', desc: 'Lyrical, poetic & goddess Lakshmi virtues', icon: <PrincessTiaraIcon size={24} color="#E91E8E" />, path: '/girl-names', count: '28,000+', color: '#E91E8E', bg: alpha('#E91E8E', 0.08) },
-    { num: 'III', name: 'Vedic & Sanskrit', desc: 'Ancient sacred scriptures & philosophical roots', icon: <VedicLotusIcon size={24} color="#0D9488" />, path: '/indian-names', count: '18,000+', color: '#0D9488', bg: alpha('#0D9488', 0.08) },
-    { num: 'IV', name: 'Modern & Contemporary', desc: 'Crisp 2-syllable internationally fluent names', icon: <ModernSparkleIcon size={24} color="#00AEEF" />, path: '/modern-names', count: '10,000+', color: '#00AEEF', bg: alpha('#00AEEF', 0.08) },
-    { num: 'V', name: 'Zodiac & Nakshatras', desc: 'Auspicious birth syllables aligned to 27 Moon mansions', icon: <AstrologyCompassIcon size={24} color="#D97706" />, path: '/zodiac-names', count: '12,000+', color: '#D97706', bg: alpha('#D97706', 0.08) },
-    { num: 'VI', name: 'Editorial Compendium', desc: 'Naming guides, pronunciation rules & forecasts', icon: <FeatherQuillIcon size={24} color="#E91E8E" />, path: '/blogs', count: 'Curated', color: '#E91E8E', bg: alpha('#E91E8E', 0.08) },
+  const featuredRealms = [
+    {
+      num: '01',
+      name: 'Royal Boy Names',
+      desc: 'Noble, valorous & enduring titles crafted for your little prince — from Vedic classics to crisp modern favorites.',
+      icon: <CrownPrinceIcon size={24} color="#008CA8" />,
+      path: '/boy-names',
+      count: '25,000+ Names',
+      color: '#008CA8',
+      bg: alpha('#008CA8', 0.08),
+    },
+    {
+      num: '02',
+      name: 'Graceful Girl Names',
+      desc: 'Lyrical, poetic & Goddess Lakshmi virtues — luminous names with effortless pronunciation and timeless charm.',
+      icon: <PrincessTiaraIcon size={24} color="#E91E8E" />,
+      path: '/girl-names',
+      count: '28,000+ Names',
+      color: '#E91E8E',
+      bg: alpha('#E91E8E', 0.08),
+    },
   ];
 
-  // Interactive Live Name Finder list
+  const secondaryRealms = [
+    {
+      num: '03',
+      name: 'Vedic & Sanskrit',
+      desc: 'Ancient sacred scriptures & spiritual roots',
+      icon: <VedicLotusIcon size={22} color="#0D9488" />,
+      path: '/indian-names',
+      count: '18,000+',
+      color: '#0D9488',
+      bg: alpha('#0D9488', 0.08),
+    },
+    {
+      num: '04',
+      name: 'Modern & Global',
+      desc: 'Crisp 2-syllable internationally fluent names',
+      icon: <ModernSparkleIcon size={22} color="#00AEEF" />,
+      path: '/modern-names',
+      count: '10,000+',
+      color: '#00AEEF',
+      bg: alpha('#00AEEF', 0.08),
+    },
+    {
+      num: '05',
+      name: 'Zodiac & Nakshatra',
+      desc: 'Birth syllables aligned to 27 Moon mansions',
+      icon: <AstrologyCompassIcon size={22} color="#D97706" />,
+      path: '/zodiac-names',
+      count: '12,000+',
+      color: '#D97706',
+      bg: alpha('#D97706', 0.08),
+    },
+    {
+      num: '06',
+      name: 'Editorial Guides',
+      desc: 'Naming rules, twin pairs & 2026 forecasts',
+      icon: <FeatherQuillIcon size={22} color="#E91E8E" />,
+      path: '/blogs',
+      count: 'Curated',
+      color: '#E91E8E',
+      bg: alpha('#E91E8E', 0.08),
+    },
+  ];
+
   const allFlattenedNames = useMemo(() => {
     const list = [];
     const sourceCategories = ['Indian', 'Modern', 'Aries', 'Leo', 'Libra'];
@@ -219,16 +276,18 @@ export default function Home() {
   }, []);
 
   const wizardResults = useMemo(() => {
-    return allFlattenedNames.filter((item) => {
-      if (filterGender !== 'all' && item.gender !== filterGender) return false;
-      if (filterLetter !== 'All' && !item.name.toUpperCase().startsWith(filterLetter)) return false;
-      if (filterStyle !== 'all') {
-        if (filterStyle === 'Indian' && item.origin !== 'Indian') return false;
-        if (filterStyle === 'Modern' && item.origin !== 'Modern') return false;
-        if (filterStyle === 'Zodiac' && !['Aries', 'Leo', 'Libra'].includes(item.origin)) return false;
-      }
-      return true;
-    }).slice(0, 6);
+    return allFlattenedNames
+      .filter((item) => {
+        if (filterGender !== 'all' && item.gender !== filterGender) return false;
+        if (filterLetter !== 'All' && !item.name.toUpperCase().startsWith(filterLetter)) return false;
+        if (filterStyle !== 'all') {
+          if (filterStyle === 'Indian' && item.origin !== 'Indian') return false;
+          if (filterStyle === 'Modern' && item.origin !== 'Modern') return false;
+          if (filterStyle === 'Zodiac' && !['Aries', 'Leo', 'Libra'].includes(item.origin)) return false;
+        }
+        return true;
+      })
+      .slice(0, 6);
   }, [allFlattenedNames, filterGender, filterLetter, filterStyle]);
 
   const handleToggleFavorite = (name) => {
@@ -272,6 +331,9 @@ export default function Home() {
     ],
   };
 
+  const featuredBlog = blogPosts[0];
+  const sideBlogs = blogPosts.slice(1, 3);
+
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
       <SEO
@@ -282,70 +344,68 @@ export default function Home() {
         schema={homepageSchema}
       />
 
-      {/* MASTERPIECE HERO SECTION */}
+      {/* 1. MODERN ASYMMETRIC BENTO HERO */}
       <Box
         className="atelier-grid-bg"
         sx={{
-          pt: { xs: 4, sm: 6, md: 8 },
-          pb: { xs: 5, sm: 7, md: 9 },
-          background: `radial-gradient(ellipse 70% 50% at 50% -10%, ${alpha(custom.gold, 0.12)}, transparent), radial-gradient(ellipse 60% 40% at 85% 30%, ${alpha(custom.coral, 0.08)}, transparent), linear-gradient(180deg, ${custom.heroGradientStart} 0%, ${custom.heroGradientEnd} 100%)`,
+          pt: { xs: 4, sm: 6, md: 7 },
+          pb: { xs: 5, sm: 7, md: 8 },
+          background: `radial-gradient(ellipse 65% 50% at 15% 0%, ${alpha('#00AEEF', 0.09)}, transparent), radial-gradient(ellipse 55% 45% at 90% 15%, ${alpha('#E91E8E', 0.07)}, transparent), linear-gradient(180deg, ${custom.heroGradientStart} 0%, ${custom.heroGradientEnd} 100%)`,
           borderBottom: `1px solid ${custom.borderLight}`,
           position: 'relative',
           overflow: 'hidden',
         }}
       >
         <Container maxWidth="lg">
-          <Grid container spacing={{ xs: 4, md: 6 }} alignItems="center">
-            {/* Left Column: Grand Editorial Header & Search */}
-            <Grid item xs={12} md={7}>
+          <Grid container spacing={{ xs: 4, md: 5 }} alignItems="stretch">
+            {/* Left Column: Editorial Headline + Command Search + Compact Metric Strip */}
+            <Grid item xs={12} md={7} sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <motion.div
                 initial="hidden"
                 animate="visible"
-                variants={{ visible: { transition: { staggerChildren: 0.07 } } }}
+                variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
               >
-                {/* Atelier Tag */}
                 <motion.div variants={fadeInUp}>
                   <Box
                     sx={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 1,
-                      px: 1.8,
-                      py: 0.6,
+                      px: 1.6,
+                      py: 0.55,
                       borderRadius: '2px',
                       bgcolor: alpha('#008CA8', 0.08),
-                      border: '1px solid rgba(0, 174, 239, 0.35)',
+                      border: '1px solid rgba(0, 174, 239, 0.32)',
                       mb: 2.2,
                     }}
                   >
-                    <BrandCrestIcon size={18} />
+                    <BrandCrestIcon size={16} />
                     <Typography
                       variant="caption"
                       sx={{
-                        fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
+                        fontFamily: '"Philosopher", Georgia, serif',
                         fontWeight: 700,
                         color: isDark ? '#38BDF8' : '#008CA8',
-                        letterSpacing: '0.12em',
+                        letterSpacing: '0.13em',
                         textTransform: 'uppercase',
-                        fontSize: '0.74rem',
+                        fontSize: '0.7rem',
                       }}
                     >
-                      PICKBABY NAME ATELIER • 50,000+ AUSPICIOUS NAMES
+                      PICKBABY NAME ATELIER • 2026 COMPENDIUM
                     </Typography>
                   </Box>
                 </motion.div>
 
-                {/* Grand Headline */}
                 <motion.div variants={fadeInUp}>
                   <Typography
                     variant="h1"
                     sx={{
-                      fontSize: { xs: '2.1rem', sm: '3.2rem', md: '4.1rem' },
+                      fontSize: { xs: '2.15rem', sm: '3.2rem', md: '4rem' },
                       fontWeight: 700,
-                      lineHeight: 1.12,
+                      lineHeight: 1.1,
                       mb: 2,
-                      fontFamily: '"Philosopher", "Marcellus", "Playfair Display", Georgia, serif',
-                      letterSpacing: '-0.015em',
+                      fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
+                      letterSpacing: '-0.02em',
                       color: 'text.primary',
                     }}
                   >
@@ -353,10 +413,8 @@ export default function Home() {
                     <Box
                       component="span"
                       sx={{
-                        fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
                         fontStyle: 'italic',
-                        fontWeight: 700,
-                        background: 'linear-gradient(135deg, #008CA8 0%, #00AEEF 40%, #E91E8E 100%)',
+                        background: 'linear-gradient(135deg, #008CA8 0%, #00AEEF 42%, #E91E8E 100%)',
                         WebkitBackgroundClip: 'text',
                         WebkitTextFillColor: 'transparent',
                         display: 'inline-block',
@@ -367,109 +425,103 @@ export default function Home() {
                   </Typography>
                 </motion.div>
 
-                {/* Editorial Subtitle in Cormorant Garamond */}
                 <motion.div variants={fadeInUp}>
                   <Typography
                     variant="body1"
                     sx={{
                       color: 'text.secondary',
-                      mb: 3.5,
-                      fontSize: { xs: '1.05rem', md: '1.18rem' },
-                      lineHeight: 1.65,
-                      fontFamily: '"Plus Jakarta Sans", sans-serif',
-                      maxWidth: 580,
+                      mb: 3,
+                      fontSize: { xs: '0.98rem', sm: '1.08rem' },
+                      lineHeight: 1.7,
+                      maxWidth: 560,
                     }}
                   >
-                    Steeped in ancient Vedic heritage, sacred Om vibrations, celestial Nakshatras, and modern elegance. Curated for expecting parents with PickBaby Name.
+                    Discover 50,000+ auspicious names steeped in Sanskrit etymology, celestial Rashi &amp; Nakshatra alignment, and effortless modern pronunciation.
                   </Typography>
                 </motion.div>
 
-                {/* Luxury Search Console */}
+                {/* Sharp Unified Command Search */}
                 <motion.div variants={fadeInUp}>
-                  <Box
+                  <Paper
                     component="form"
+                    elevation={0}
                     onSubmit={handleSearchSubmit}
                     sx={{
                       display: 'flex',
-                      maxWidth: 560,
-                      mb: 2.2,
-                      gap: 1,
                       flexDirection: { xs: 'column', sm: 'row' },
+                      alignItems: 'stretch',
+                      maxWidth: 590,
+                      p: 0.75,
+                      gap: 0.75,
+                      borderRadius: '2px',
+                      bgcolor: custom.cardWhite,
+                      border: `1px solid ${custom.borderLight}`,
+                      boxShadow: custom.cardShadow,
+                      mb: 2,
                     }}
                   >
                     <TextField
                       fullWidth
-                      placeholder="Search by name, meaning, or origin (e.g. Aarav, Light, Sanskrit)..."
+                      placeholder="Search name, meaning, or origin (e.g. Vihaan, Light, Sanskrit)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      variant="standard"
                       InputProps={{
+                        disableUnderline: true,
                         startAdornment: (
-                          <InputAdornment position="start">
-                            <Search sx={{ color: custom.gold, fontSize: 20 }} />
+                          <InputAdornment position="start" sx={{ pl: 1.2 }}>
+                            <Search sx={{ color: '#008CA8', fontSize: 20 }} />
                           </InputAdornment>
                         ),
                         endAdornment: searchQuery && (
                           <InputAdornment position="end">
-                            <IconButton size="small" onClick={() => setSearchQuery('')} sx={{ p: 0.3 }}>
-                              <Close sx={{ fontSize: 17 }} />
+                            <IconButton size="small" onClick={() => setSearchQuery('')} sx={{ p: 0.4 }}>
+                              <Close sx={{ fontSize: 16 }} />
                             </IconButton>
                           </InputAdornment>
                         ),
                       }}
                       sx={{
-                        '& .MuiOutlinedInput-root': {
-                          bgcolor: custom.cardWhite,
-                          borderRadius: '2px',
-                          height: 52,
-                          fontSize: '0.94rem',
-                          border: `1px solid ${custom.borderLight}`,
-                          boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
-                          '&:hover': {
-                            borderColor: custom.gold,
-                          },
-                          '&.Mui-focused': {
-                            borderColor: custom.gold,
-                            boxShadow: '0 0 0 2px rgba(197, 155, 39, 0.25)',
-                          },
-                        },
+                        justifyContent: 'center',
+                        px: 0.5,
+                        py: { xs: 1, sm: 0 },
+                        '& .MuiInputBase-input': { fontSize: '0.94rem' },
                       }}
                     />
                     <Button
                       type="submit"
                       variant="contained"
                       sx={{
-                        px: 3.5,
-                        height: 52,
-                        fontSize: '0.88rem',
-                        letterSpacing: '0.04em',
+                        px: 3.2,
+                        py: 1.3,
+                        fontSize: '0.86rem',
                         whiteSpace: 'nowrap',
                         borderRadius: '2px',
                         fontWeight: 700,
                       }}
                     >
-                      Find Names
+                      Search Names
                     </Button>
-                  </Box>
+                  </Paper>
                 </motion.div>
 
                 {/* Trending Quick Pills */}
                 <motion.div variants={fadeInUp}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap', mb: 3 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7, flexWrap: 'wrap', mb: 3.5 }}>
                     <Typography
                       variant="caption"
                       sx={{
-                        fontFamily: '"Plus Jakarta Sans", sans-serif',
-                        fontWeight: 700,
-                        fontSize: '0.74rem',
-                        letterSpacing: '0.06em',
+                        fontWeight: 800,
+                        fontSize: '0.7rem',
+                        letterSpacing: '0.1em',
                         color: custom.gold,
                         textTransform: 'uppercase',
-                        mr: 0.5,
+                        mr: 0.4,
                       }}
                     >
                       Trending:
                     </Typography>
-                    {['Aarav', 'Saanvi', 'Vihaan', 'Diya', 'Leo', 'Ananya', 'Kiara', 'Advait'].map((tr) => (
+                    {['Aarav', 'Saanvi', 'Vihaan', 'Diya', 'Leo', 'Kiara', 'Advait'].map((tr) => (
                       <Chip
                         key={tr}
                         label={tr}
@@ -478,672 +530,378 @@ export default function Home() {
                         onClick={() => navigate(`/boy-names?q=${tr}`)}
                         sx={{
                           borderRadius: '2px',
-                          height: 22,
-                          fontSize: '0.72rem',
-                          bgcolor: alpha(custom.coral, 0.05),
+                          height: 24,
+                          fontSize: '0.73rem',
+                          bgcolor: custom.cardWhite,
                           color: 'text.secondary',
                           border: `1px solid ${custom.borderLight}`,
                           '&:hover': {
-                            bgcolor: alpha(custom.coral, 0.12),
-                            color: custom.coral,
-                            borderColor: custom.coral,
+                            bgcolor: alpha('#008CA8', 0.1),
+                            color: '#008CA8',
+                            borderColor: '#008CA8',
                           },
-                          transition: 'all 0.18s ease',
+                          transition: 'all 0.16s ease',
                         }}
                       />
                     ))}
                   </Box>
                 </motion.div>
+              </motion.div>
 
-                {/* Star Rating & Social Proof */}
-                <motion.div variants={fadeInUp}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Box sx={{ display: 'flex', color: '#D4AF37', fontSize: '1rem', letterSpacing: '0.1em' }}>
-                      ★★★★★
-                    </Box>
-                    <Typography
-                      variant="caption"
+              {/* Sharp 3-Cell Metric Strip anchored at bottom of left hero */}
+              <Grid container spacing={1.5}>
+                {[
+                  { val: '50,000+', lbl: 'Verified Names', color: '#008CA8' },
+                  { val: '27', lbl: 'Lunar Nakshatras', color: '#D97706' },
+                  { val: '4.98 ★', lbl: '250k+ Parents', color: '#E91E8E' },
+                ].map((m) => (
+                  <Grid item xs={4} key={m.lbl}>
+                    <Box
                       sx={{
-                        fontFamily: '"Plus Jakarta Sans", sans-serif',
-                        color: 'text.secondary',
-                        fontWeight: 600,
-                        fontSize: '0.82rem',
+                        p: { xs: 1.4, sm: 1.8 },
+                        bgcolor: custom.cardWhite,
+                        border: `1px solid ${custom.borderLight}`,
+                        borderLeft: `3px solid ${m.color}`,
+                        borderRadius: '2px',
                       }}
                     >
-                      <Box component="span" sx={{ fontWeight: 800, color: 'text.primary' }}>4.98 / 5.0</Box> • Trusted by 250,000+ Expecting Parents Worldwide
-                    </Typography>
-                  </Box>
-                </motion.div>
-              </motion.div>
+                      <Typography
+                        sx={{
+                          fontFamily: '"Philosopher", Georgia, serif',
+                          fontWeight: 700,
+                          fontSize: { xs: '1.05rem', sm: '1.3rem' },
+                          color: 'text.primary',
+                          lineHeight: 1.1,
+                        }}
+                      >
+                        {m.val}
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'text.secondary',
+                          fontSize: { xs: '0.65rem', sm: '0.74rem' },
+                          display: 'block',
+                          mt: 0.3,
+                        }}
+                      >
+                        {m.lbl}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
             </Grid>
 
-            {/* Right Column: Interactive Luxury Spotlight Card */}
+            {/* Right Column: Modern Bento Spotlight + Quick Gender Jump Tiles */}
             <Grid item xs={12} md={5}>
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.45, delay: 0.2 }}
-              >
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.8, height: '100%' }}>
+                {/* Primary Spotlight Bento Cell */}
                 <Paper
                   elevation={0}
                   className="luxury-corner-tick luxury-gold-aura"
                   sx={{
-                    p: { xs: 3, sm: 3.8 },
+                    p: { xs: 2.6, sm: 3.2 },
                     bgcolor: custom.cardWhite,
-                    borderRadius: '2px', // Sharp architectural lines
-                    border: '1.5px solid rgba(0, 174, 239, 0.35)',
+                    borderRadius: '2px',
+                    border: `1px solid ${alpha(spotlightColor, 0.35)}`,
+                    borderTop: `3px solid ${spotlightColor}`,
                     position: 'relative',
-                    overflow: 'hidden',
-                    '&::before': {
-                      content: '""',
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 3,
-                      background: isSpotlightGirl
-                        ? 'linear-gradient(90deg, #FF2E93 0%, #E91E8E 100%)'
-                        : 'linear-gradient(90deg, #00AEEF 0%, #008CA8 100%)',
-                    },
+                    flexGrow: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
                   }}
                 >
-                  {/* Spotlight Header Row */}
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <ModernSparkleIcon size={14} color="#00AEEF" />
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
-                          fontWeight: 700,
-                          letterSpacing: '0.12em',
-                          textTransform: 'uppercase',
-                          fontSize: '0.72rem',
-                          color: '#008CA8',
-                        }}
-                      >
-                        ATELIER SPOTLIGHT OF THE MOMENT
-                      </Typography>
-                    </Box>
-
-                    {/* Shuffle / Next Button */}
-                    <Tooltip title="Surprise Me: Roll Another Spotlight Name">
+                  <Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.8 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                        <ModernSparkleIcon size={14} color="#00AEEF" />
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontWeight: 800,
+                            letterSpacing: '0.12em',
+                            textTransform: 'uppercase',
+                            fontSize: '0.68rem',
+                            color: spotlightColor,
+                          }}
+                        >
+                          LIVE SPOTLIGHT
+                        </Typography>
+                      </Box>
                       <Button
                         size="small"
                         onClick={handleNextSpotlight}
                         sx={{
-                          py: 0.3,
+                          py: 0.25,
                           px: 1,
                           fontSize: '0.68rem',
-                          letterSpacing: '0.06em',
                           fontWeight: 700,
                           borderRadius: '2px',
                           color: '#008CA8',
-                          border: '1px solid rgba(0, 140, 168, 0.35)',
-                          '&:hover': {
-                            bgcolor: alpha('#008CA8', 0.08),
-                            borderColor: '#008CA8',
-                          },
+                          border: `1px solid ${alpha('#008CA8', 0.35)}`,
+                          '&:hover': { bgcolor: alpha('#008CA8', 0.08) },
                         }}
                       >
                         ROLL NEXT ✦
                       </Button>
-                    </Tooltip>
-                  </Box>
+                    </Box>
 
-                  {/* Name, Phonetic & Audio */}
-                  <Box sx={{ mb: 2 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 0.5 }}>
                       <Typography
                         variant="h2"
                         sx={{
-                          fontFamily: '"Philosopher", "Marcellus", "Playfair Display", Georgia, serif',
+                          fontFamily: '"Philosopher", Georgia, serif',
                           fontWeight: 700,
-                          fontSize: { xs: '2.2rem', sm: '2.8rem' },
+                          fontSize: { xs: '2.1rem', sm: '2.6rem' },
                           color: spotlightColor,
-                          letterSpacing: '-0.01em',
-                          lineHeight: 1.1,
+                          lineHeight: 1.08,
                         }}
                       >
                         {currentSpotlight.name}
                       </Typography>
 
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
-                        {/* Audio Pronunciation */}
-                        <Tooltip title={isSpeakingSpotlight ? 'Playing...' : `Listen: pronounce "${currentSpotlight.name}"`}>
-                          <IconButton
-                            size="small"
-                            onClick={handleSpeakSpotlight}
-                            sx={{
-                              p: 0.8,
-                              borderRadius: '2px',
-                              border: `1px solid ${custom.borderLight}`,
-                              bgcolor: isSpeakingSpotlight ? alpha(custom.gold, 0.15) : 'transparent',
-                              '&:hover': { bgcolor: alpha(custom.gold, 0.1) },
-                            }}
-                          >
-                            {isSpeakingSpotlight ? (
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: '2px', height: 16 }}>
-                                <span className="soundwave-bar" />
-                                <span className="soundwave-bar" />
-                                <span className="soundwave-bar" />
-                                <span className="soundwave-bar" />
-                              </Box>
-                            ) : (
-                              <AudioChimeIcon size={18} color={custom.gold} />
-                            )}
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        <Tooltip title={isSpeakingSpotlight ? 'Playing...' : 'Pronounce'}>
+                          <IconButton size="small" onClick={handleSpeakSpotlight} sx={{ borderRadius: '2px', border: `1px solid ${custom.borderLight}` }}>
+                            <AudioChimeIcon size={16} color={isSpeakingSpotlight ? '#00AEEF' : custom.gold} />
                           </IconButton>
                         </Tooltip>
-
-                        {/* Copy Link */}
-                        <Tooltip title={spotlightCopied ? 'Copied!' : 'Copy Name'}>
-                          <IconButton
-                            size="small"
-                            onClick={handleCopySpotlight}
-                            sx={{
-                              p: 0.8,
-                              borderRadius: '2px',
-                              border: `1px solid ${custom.borderLight}`,
-                            }}
-                          >
-                            {spotlightCopied ? <Check sx={{ fontSize: 17, color: 'success.main' }} /> : <Share sx={{ fontSize: 16 }} />}
+                        <Tooltip title={spotlightCopied ? 'Copied!' : 'Copy'}>
+                          <IconButton size="small" onClick={handleCopySpotlight} sx={{ borderRadius: '2px', border: `1px solid ${custom.borderLight}` }}>
+                            {spotlightCopied ? <Check sx={{ fontSize: 15, color: 'success.main' }} /> : <Share sx={{ fontSize: 15 }} />}
                           </IconButton>
                         </Tooltip>
-
-                        {/* Shortlist Heart */}
-                        <Tooltip title={isFavorite(currentSpotlight.name) ? 'Remove Shortlist' : 'Add to Shortlist'}>
+                        <Tooltip title={isFavorite(currentSpotlight.name) ? 'Saved' : 'Shortlist'}>
                           <IconButton
                             size="small"
                             onClick={() => handleToggleFavorite(currentSpotlight.name)}
                             sx={{
-                              p: 0.8,
                               borderRadius: '2px',
-                              border: `1px solid ${isFavorite(currentSpotlight.name) ? alpha('#9F2241', 0.4) : custom.borderLight}`,
-                              bgcolor: isFavorite(currentSpotlight.name) ? alpha('#9F2241', 0.08) : 'transparent',
+                              border: `1px solid ${isFavorite(currentSpotlight.name) ? alpha('#E91E8E', 0.45) : custom.borderLight}`,
+                              bgcolor: isFavorite(currentSpotlight.name) ? alpha('#E91E8E', 0.08) : 'transparent',
                             }}
                           >
-                            <FiligreeHeartIcon size={18} color="#9F2241" filled={Boolean(isFavorite(currentSpotlight.name))} />
+                            <FiligreeHeartIcon size={16} color="#E91E8E" filled={Boolean(isFavorite(currentSpotlight.name))} />
                           </IconButton>
                         </Tooltip>
                       </Box>
                     </Box>
 
-                    {/* Phonetic guide */}
+                    <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.6 }}>
+                      Pronounced: <Box component="span" sx={{ fontStyle: 'italic', fontWeight: 600 }}>{currentSpotlight.phonetic}</Box> • {currentSpotlight.origin}
+                    </Typography>
+
                     <Typography
-                      variant="caption"
+                      variant="body2"
                       sx={{
-                        fontFamily: '"Plus Jakarta Sans", sans-serif',
+                        fontFamily: '"Cormorant Garamond", Georgia, serif',
+                        fontStyle: 'italic',
+                        fontSize: '1.12rem',
                         color: 'text.secondary',
-                        fontSize: '0.8rem',
-                        letterSpacing: '0.04em',
-                        display: 'block',
-                        mt: 0.3,
+                        lineHeight: 1.48,
+                        borderLeft: `2px solid ${alpha(custom.gold, 0.55)}`,
+                        pl: 1.5,
+                        mb: 2.2,
                       }}
                     >
-                      Pronounced: <Box component="span" sx={{ fontStyle: 'italic', fontWeight: 600 }}>{currentSpotlight.phonetic}</Box>
+                      “{currentSpotlight.meaning}”
                     </Typography>
                   </Box>
 
-                  {/* Meaning in Cormorant Garamond */}
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      fontFamily: '"Cormorant Garamond", Georgia, serif',
-                      fontStyle: 'italic',
-                      fontSize: '1.14rem',
-                      color: 'text.secondary',
-                      lineHeight: 1.5,
-                      mb: 2.8,
-                      borderLeft: `2px solid ${alpha(custom.gold, 0.5)}`,
-                      pl: 1.8,
-                    }}
-                  >
-                    “{currentSpotlight.meaning}”
-                  </Typography>
-
-                  {/* 4 Attribute Specs */}
-                  <Grid container spacing={1.2} sx={{ mb: 2.8 }}>
-                    <Grid item xs={6}>
-                      <Box sx={{ p: 1.2, borderRadius: '2px', bgcolor: alpha(custom.coral, 0.04), border: `1px solid ${custom.borderLight}` }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                          Nakshatra Mansion
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.86rem', color: custom.gold }}>
-                          {currentSpotlight.nakshatra}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Box sx={{ p: 1.2, borderRadius: '2px', bgcolor: alpha(custom.coral, 0.04), border: `1px solid ${custom.borderLight}` }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                          Vedic Virtue
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.86rem' }}>
-                          {currentSpotlight.virtue}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Box sx={{ p: 1.2, borderRadius: '2px', bgcolor: alpha(custom.coral, 0.04), border: `1px solid ${custom.borderLight}` }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                          Rashi Constellation
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.86rem' }}>
-                          {currentSpotlight.zodiac}
-                        </Typography>
-                      </Box>
-                    </Grid>
-                    <Grid item xs={6}>
-                      <Box sx={{ p: 1.2, borderRadius: '2px', bgcolor: alpha(custom.coral, 0.04), border: `1px solid ${custom.borderLight}` }}>
-                        <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                          Destiny Numerology
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.86rem' }}>
-                          Number {currentSpotlight.luckyNumber}
-                        </Typography>
-                      </Box>
-                    </Grid>
+                  <Grid container spacing={1}>
+                    {[
+                      { k: 'Nakshatra', v: currentSpotlight.nakshatra },
+                      { k: 'Rashi', v: currentSpotlight.zodiac },
+                      { k: 'Virtue', v: currentSpotlight.virtue },
+                      { k: 'Numerology', v: `No. ${currentSpotlight.luckyNumber}` },
+                    ].map((spec) => (
+                      <Grid item xs={6} key={spec.k}>
+                        <Box sx={{ p: 1, borderRadius: '2px', bgcolor: alpha('#008CA8', 0.04), border: `1px solid ${custom.borderSubtle}` }}>
+                          <Typography variant="caption" sx={{ color: 'text.tertiary', fontSize: '0.64rem', textTransform: 'uppercase', letterSpacing: '0.08em', display: 'block' }}>
+                            {spec.k}
+                          </Typography>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.82rem' }}>
+                            {spec.v}
+                          </Typography>
+                        </Box>
+                      </Grid>
+                    ))}
                   </Grid>
-
-                  {/* Card Bottom CTA */}
-                  <Button
-                    variant="outlined"
-                    fullWidth
-                    endIcon={<ArrowForward sx={{ fontSize: 15 }} />}
-                    onClick={() => navigate(isSpotlightGirl ? '/girl-names' : '/boy-names')}
-                    sx={{
-                      borderRadius: '2px',
-                      borderColor: spotlightColor,
-                      color: spotlightColor,
-                      py: 1,
-                      fontWeight: 700,
-                      fontSize: '0.84rem',
-                      letterSpacing: '0.04em',
-                      '&:hover': {
-                        bgcolor: alpha(spotlightColor, 0.06),
-                        borderColor: spotlightColor,
-                      },
-                    }}
-                  >
-                    Explore More {currentSpotlight.gender} Names Like {currentSpotlight.name}
-                  </Button>
                 </Paper>
-              </motion.div>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
 
-      {/* PRESTIGE AUTHORITY MATRIX RIBBON */}
-      <Box sx={{ borderBottom: `1px solid ${custom.borderLight}`, bgcolor: custom.cardWhite, py: 3 }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={3} justifyContent="space-between" alignItems="center">
-            {[
-              {
-                icon: <VerifiedShieldIcon size={24} color="#059669" />,
-                stat: '50,000+',
-                title: 'Authentic Meanings',
-                desc: 'Cross-verified with classical Sanskrit & Vedic lexicons',
-              },
-              {
-                icon: <AstrologyCompassIcon size={24} color={custom.gold} />,
-                stat: '27 Nakshatras',
-                title: 'Auspicious Syllables',
-                desc: 'Precise lunar mansion sound matching for all Rashis',
-              },
-              {
-                icon: <AudioChimeIcon size={24} color="#0F4C81" />,
-                stat: 'Native Vocalization',
-                title: 'Speech Pronunciation',
-                desc: 'Interactive audio playback for perfect melodic resonance',
-              },
-              {
-                icon: <FiligreeHeartIcon size={24} color="#9F2241" filled />,
-                stat: '250,000+',
-                title: 'Curated Shortlists',
-                desc: 'Saved & shared on WhatsApp with partners across 42 countries',
-              },
-            ].map((item, i) => (
-              <Grid item xs={12} sm={6} md={3} key={i}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: '2px',
-                    border: `1px solid ${alpha(custom.borderLight, 0.8)}`,
-                    bgcolor: alpha(custom.softCream, 0.5),
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 0.8,
-                    transition: 'all 0.22s ease',
-                    '&:hover': {
-                      borderColor: custom.gold,
-                      transform: 'translateY(-2px)',
-                      boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
-                    },
-                  }}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                    {item.icon}
-                    <Typography
-                      variant="subtitle2"
+                {/* Bottom Bento Row: Two Quick-Jump Realm Tiles */}
+                <Grid container spacing={1.8}>
+                  <Grid item xs={6}>
+                    <Paper
+                      elevation={0}
+                      onClick={() => navigate('/boy-names')}
                       sx={{
-                        fontFamily: '"Cinzel", Georgia, serif',
-                        fontWeight: 800,
-                        fontSize: '1.05rem',
-                        color: 'text.primary',
-                        letterSpacing: '-0.01em',
-                      }}
-                    >
-                      {item.stat}
-                    </Typography>
-                  </Box>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      fontWeight: 700,
-                      fontSize: '0.84rem',
-                      color: custom.coral,
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {item.title}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: 'text.secondary',
-                      fontSize: '0.76rem',
-                      lineHeight: 1.4,
-                    }}
-                  >
-                    {item.desc}
-                  </Typography>
-                </Box>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
-
-      {/* BOY & GIRL REALM SHOWCASE */}
-      <BoyGirlShowcase />
-
-      {/* INTERACTIVE 3-STEP NAME FINDER CONCIERGE */}
-      <Box sx={{ bgcolor: custom.sectionAlt, py: { xs: 7, md: 9 }, borderTop: `1px solid ${custom.borderLight}`, borderBottom: `1px solid ${custom.borderLight}` }}>
-        <Container maxWidth="lg">
-          <Box sx={{ textAlign: 'center', mb: 4.5 }}>
-            <Chip
-              icon={<ModernSparkleIcon size={13} color={custom.coral} />}
-              label="Instant Match Atelier"
-              sx={{ borderRadius: '2px', bgcolor: alpha(custom.coral, 0.08), color: custom.coral, fontWeight: 700, mb: 1.5 }}
-            />
-            <Typography variant="h2" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: { xs: '2rem', md: '2.6rem' }, mb: 1 }}>
-              Bespoke Name Finder Concierge
-            </Typography>
-            <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 540, mx: 'auto', fontSize: '1rem', lineHeight: 1.6 }}>
-              Select gender, starting syllable, and spiritual lineage to instantly discover curated matches.
-            </Typography>
-          </Box>
-
-          {/* Sharp Architectural Console */}
-          <Paper
-            elevation={0}
-            className="luxury-gold-aura"
-            sx={{
-              p: { xs: 2.5, md: 3.5 },
-              borderRadius: '2px',
-              bgcolor: custom.cardWhite,
-              border: `1px solid ${custom.borderLight}`,
-              mb: 4,
-            }}
-          >
-            <Grid container spacing={3} alignItems="center">
-              {/* Step 1: Gender */}
-              <Grid item xs={12} sm={4}>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: custom.gold, display: 'block', mb: 1, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                  1. SELECT REALM
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 0.6 }}>
-                  {[
-                    { id: 'all', label: 'All', icon: null },
-                    { id: 'Boy', label: 'Prince', icon: <CrownPrinceIcon size={14} color={filterGender === 'Boy' ? '#FFFFFF' : '#0F4C81'} /> },
-                    { id: 'Girl', label: 'Princess', icon: <PrincessTiaraIcon size={14} color={filterGender === 'Girl' ? '#FFFFFF' : '#9F2241'} /> },
-                  ].map((g) => (
-                    <Chip
-                      key={g.id}
-                      icon={g.icon}
-                      label={g.label}
-                      clickable
-                      onClick={() => setFilterGender(g.id)}
-                      sx={{
-                        flex: 1,
-                        borderRadius: '2px',
-                        bgcolor: filterGender === g.id ? custom.coral : 'transparent',
-                        color: filterGender === g.id ? '#FFFFFF' : 'text.primary',
-                        border: `1px solid ${filterGender === g.id ? custom.coral : custom.borderLight}`,
-                        fontWeight: 700,
-                        fontSize: '0.8rem',
-                        '& .MuiChip-icon': { ml: '4px', mr: '-2px' },
-                      }}
-                    />
-                  ))}
-                </Box>
-              </Grid>
-
-              {/* Step 2: Starting Letter */}
-              <Grid item xs={12} sm={4}>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: custom.gold, display: 'block', mb: 1, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                  2. INITIAL SYLLABLE
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                  {['All', 'A', 'S', 'V', 'R', 'M', 'K', 'D'].map((ltr) => (
-                    <Chip
-                      key={ltr}
-                      label={ltr}
-                      size="small"
-                      clickable
-                      onClick={() => setFilterLetter(ltr)}
-                      sx={{
-                        borderRadius: '2px',
-                        bgcolor: filterLetter === ltr ? custom.coral : 'transparent',
-                        color: filterLetter === ltr ? '#FFFFFF' : 'text.primary',
-                        border: `1px solid ${filterLetter === ltr ? custom.coral : custom.borderLight}`,
-                        fontWeight: 700,
-                        minWidth: 28,
-                      }}
-                    />
-                  ))}
-                </Box>
-              </Grid>
-
-              {/* Step 3: Tradition / Vibe */}
-              <Grid item xs={12} sm={4}>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: custom.gold, display: 'block', mb: 1, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                  3. HERITAGE &amp; VIBE
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 0.6 }}>
-                  {[
-                    { id: 'all', label: 'All Styles' },
-                    { id: 'Indian', label: 'Sanskrit' },
-                    { id: 'Modern', label: 'Modern' },
-                    { id: 'Zodiac', label: 'Zodiac' },
-                  ].map((st) => (
-                    <Chip
-                      key={st.id}
-                      label={st.label}
-                      clickable
-                      onClick={() => setFilterStyle(st.id)}
-                      sx={{
-                        flex: 1,
-                        borderRadius: '2px',
-                        bgcolor: filterStyle === st.id ? custom.coral : 'transparent',
-                        color: filterStyle === st.id ? '#FFFFFF' : 'text.primary',
-                        border: `1px solid ${filterStyle === st.id ? custom.coral : custom.borderLight}`,
-                        fontWeight: 700,
-                        fontSize: '0.76rem',
-                      }}
-                    />
-                  ))}
-                </Box>
-              </Grid>
-            </Grid>
-          </Paper>
-
-          {/* Dynamic Concierge Results Grid */}
-          <Grid container spacing={2.5}>
-            {wizardResults.map((item, idx) => {
-              const isGirl = item.gender === 'Girl';
-              const fav = isFavorite(item.name);
-              const accentColor = isGirl ? '#9F2241' : '#0F4C81';
-              return (
-                <Grid item xs={12} sm={6} md={4} key={`${item.name}-${idx}`}>
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: idx * 0.04 }}>
-                    <Card
-                      sx={{
-                        p: 2.5,
+                        p: 2,
+                        cursor: 'pointer',
                         borderRadius: '2px',
                         bgcolor: custom.cardWhite,
-                        border: `1px solid ${fav ? alpha(accentColor, 0.45) : custom.borderLight}`,
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                        transition: 'all 0.22s ease',
-                        position: 'relative',
-                        '&::before': {
-                          content: '""',
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '100%',
-                          height: 2.5,
-                          background: isGirl ? 'linear-gradient(90deg, #9F2241, #C59B27)' : 'linear-gradient(90deg, #0F4C81, #C59B27)',
-                          opacity: fav ? 1 : 0.45,
-                        },
-                        '&:hover': {
-                          transform: 'translateY(-3px)',
-                          boxShadow: '0 8px 22px rgba(0,0,0,0.06)',
-                          borderColor: accentColor,
-                        },
+                        border: `1px solid ${custom.borderLight}`,
+                        borderTop: '2.5px solid #008CA8',
+                        transition: 'all 0.2s ease',
+                        '&:hover': { borderColor: '#008CA8', transform: 'translateY(-2px)', boxShadow: custom.cardShadow },
                       }}
                     >
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                          <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: '"Playfair Display", "Cinzel", Georgia, serif', fontSize: '1.24rem' }}>
-                            {item.name}
-                          </Typography>
-                          <Chip
-                            size="small"
-                            icon={isGirl ? <PrincessTiaraIcon size={12} color="#9F2241" /> : <CrownPrinceIcon size={12} color="#0F4C81" />}
-                            label={item.gender}
-                            sx={{
-                              height: 20,
-                              borderRadius: '2px',
-                              fontSize: '0.66rem',
-                              bgcolor: isGirl ? alpha('#9F2241', 0.06) : alpha('#0F4C81', 0.06),
-                              color: isGirl ? '#9F2241' : '#0F4C81',
-                              fontWeight: 700,
-                              '& .MuiChip-icon': { ml: '4px', mr: '-2px' },
-                            }}
-                          />
-                        </Box>
-                        <IconButton size="small" onClick={() => handleToggleFavorite(item.name)} sx={{ borderRadius: '2px' }}>
-                          <FiligreeHeartIcon size={17} color="#9F2241" filled={Boolean(fav)} />
-                        </IconButton>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.8 }}>
+                        <CrownPrinceIcon size={18} color="#008CA8" />
+                        <ArrowForward sx={{ fontSize: 15, color: '#008CA8' }} />
                       </Box>
-
-                      <Typography variant="body2" sx={{ fontFamily: '"Cormorant Garamond", Georgia, serif', color: 'text.secondary', fontStyle: 'italic', mb: 2, fontSize: '0.98rem', minHeight: 40, lineHeight: 1.45 }}>
-                        "{item.meaning}"
+                      <Typography variant="subtitle2" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: '0.98rem' }}>
+                        Boy Names
                       </Typography>
-
-                      <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
-                        <Chip label={item.origin} size="small" sx={{ borderRadius: '2px', fontSize: '0.68rem', bgcolor: alpha(custom.coral, 0.06), color: custom.coral }} />
-                        <Chip label={`Rashi: ${item.zodiac}`} size="small" sx={{ borderRadius: '2px', fontSize: '0.68rem', bgcolor: alpha(custom.gold, 0.08), color: isDark ? '#E5C158' : '#8F6E13' }} />
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        25,000+ curated
+                      </Typography>
+                    </Paper>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Paper
+                      elevation={0}
+                      onClick={() => navigate('/girl-names')}
+                      sx={{
+                        p: 2,
+                        cursor: 'pointer',
+                        borderRadius: '2px',
+                        bgcolor: custom.cardWhite,
+                        border: `1px solid ${custom.borderLight}`,
+                        borderTop: '2.5px solid #E91E8E',
+                        transition: 'all 0.2s ease',
+                        '&:hover': { borderColor: '#E91E8E', transform: 'translateY(-2px)', boxShadow: custom.cardShadow },
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.8 }}>
+                        <PrincessTiaraIcon size={18} color="#E91E8E" />
+                        <ArrowForward sx={{ fontSize: 15, color: '#E91E8E' }} />
                       </Box>
-                    </Card>
-                  </motion.div>
+                      <Typography variant="subtitle2" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: '0.98rem' }}>
+                        Girl Names
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                        28,000+ curated
+                      </Typography>
+                    </Paper>
+                  </Grid>
                 </Grid>
-              );
-            })}
+              </Box>
+            </Grid>
           </Grid>
-
-          <Box sx={{ textAlign: 'center', mt: 4.5 }}>
-            <Button
-              variant="outlined"
-              endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
-              onClick={() => navigate(filterGender === 'Girl' ? '/girl-names' : '/boy-names')}
-              sx={{ borderRadius: '2px', px: 4, py: 1.1, fontWeight: 700 }}
-            >
-              Explore Full Collection
-            </Button>
-          </Box>
         </Container>
       </Box>
 
-      {/* THE SIX ROYAL REALMS (Categories) */}
-      <Container maxWidth="lg" sx={{ py: { xs: 7, md: 9 } }}>
-        <Box sx={{ textAlign: 'center', mb: 5.5 }}>
-          <Typography variant="overline" sx={{ color: custom.gold, letterSpacing: '0.18em', fontWeight: 800, fontSize: '0.74rem', display: 'block', mb: 0.8 }}>
-            CURATED CATALOGUES
-          </Typography>
-          <Typography variant="h2" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: { xs: '2rem', md: '2.6rem' }, mb: 1 }}>
-            Browse Names by Realm
-          </Typography>
-          <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 540, mx: 'auto', fontSize: '0.98rem' }}>
-            Carefully structured naming realms designed to make exploration dignified, intuitive, and unforgettable.
+      {/* 2. ASYMMETRIC BENTO GRID: CURATED REALMS */}
+      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+          <Box>
+            <Typography variant="overline" sx={{ color: '#008CA8', letterSpacing: '0.18em', fontWeight: 800, display: 'block', mb: 0.6 }}>
+              CURATED CATALOGUES
+            </Typography>
+            <Typography variant="h2" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.85rem', md: '2.5rem' } }}>
+              Explore by Naming Realm
+            </Typography>
+          </Box>
+          <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 420 }}>
+            Structured collections spanning Vedic scriptures, contemporary global picks, and astrological Rashi syllables.
           </Typography>
         </Box>
 
-        <Grid container spacing={3}>
-          {categories.map((cat) => (
-            <Grid item xs={12} sm={6} md={4} key={cat.name}>
+        {/* Top Row: 2 Wide Featured Bento Cards */}
+        <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
+          {featuredRealms.map((cat) => (
+            <Grid item xs={12} md={6} key={cat.name}>
               <Card
                 onClick={() => navigate(cat.path)}
                 className="luxury-corner-tick"
                 sx={{
                   cursor: 'pointer',
-                  p: 3.2,
+                  p: { xs: 3, sm: 3.8 },
                   borderRadius: '2px',
                   bgcolor: custom.cardWhite,
                   border: `1px solid ${custom.borderLight}`,
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                  transition: 'all 0.24s ease',
+                  borderLeft: `4px solid ${cat.color}`,
+                  boxShadow: custom.cardShadow,
+                  height: '100%',
                   display: 'flex',
                   flexDirection: 'column',
-                  height: '100%',
-                  position: 'relative',
+                  justifyContent: 'space-between',
                   '&:hover': {
                     transform: 'translateY(-3px)',
-                    boxShadow: '0 10px 24px rgba(0,0,0,0.06)',
+                    boxShadow: custom.cardHoverShadow,
                     borderColor: cat.color,
                   },
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                  <Typography
-                    sx={{
-                      fontFamily: '"Cinzel", Georgia, serif',
-                      fontSize: '0.78rem',
-                      fontWeight: 800,
-                      letterSpacing: '0.14em',
-                      color: custom.gold,
-                    }}
-                  >
-                    {cat.num}
-                  </Typography>
-                  <Chip label={cat.count} size="small" sx={{ borderRadius: '2px', bgcolor: cat.bg, color: cat.color, fontWeight: 700, fontSize: '0.7rem' }} />
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 1 }}>
-                  <Box sx={{ p: 0.8, borderRadius: '2px', bgcolor: cat.bg, color: cat.color, display: 'flex' }}>
-                    {cat.icon}
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
+                      <Box sx={{ p: 1, borderRadius: '2px', bgcolor: cat.bg, display: 'flex' }}>{cat.icon}</Box>
+                      <Typography variant="caption" sx={{ fontWeight: 800, letterSpacing: '0.14em', color: cat.color }}>
+                        REALM {cat.num}
+                      </Typography>
+                    </Box>
+                    <Chip label={cat.count} size="small" sx={{ borderRadius: '2px', bgcolor: cat.bg, color: cat.color, fontWeight: 700 }} />
                   </Box>
-                  <Typography variant="h5" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.2rem' }}>
+                  <Typography variant="h4" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, mb: 1, fontSize: { xs: '1.45rem', sm: '1.7rem' } }}>
                     {cat.name}
                   </Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.65, mb: 2.5 }}>
+                    {cat.desc}
+                  </Typography>
                 </Box>
-                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5, flexGrow: 1, lineHeight: 1.6, fontSize: '0.86rem' }}>
-                  {cat.desc}
+                <Typography variant="caption" sx={{ color: cat.color, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 0.6, fontSize: '0.82rem' }}>
+                  Browse Collection <ArrowForward sx={{ fontSize: 15 }} />
                 </Typography>
-                <Typography variant="caption" sx={{ color: cat.color, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  Explore Realm <ArrowForward sx={{ fontSize: 13 }} />
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        {/* Bottom Row: 4 Compact Bento Cards */}
+        <Grid container spacing={2.5}>
+          {secondaryRealms.map((cat) => (
+            <Grid item xs={12} sm={6} md={3} key={cat.name}>
+              <Card
+                onClick={() => navigate(cat.path)}
+                sx={{
+                  cursor: 'pointer',
+                  p: 2.8,
+                  borderRadius: '2px',
+                  bgcolor: custom.cardWhite,
+                  border: `1px solid ${custom.borderLight}`,
+                  borderTop: `2.5px solid ${cat.color}`,
+                  boxShadow: custom.cardShadow,
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  '&:hover': {
+                    transform: 'translateY(-3px)',
+                    boxShadow: custom.cardHoverShadow,
+                    borderColor: cat.color,
+                  },
+                }}
+              >
+                <Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.8 }}>
+                    <Box sx={{ p: 0.8, borderRadius: '2px', bgcolor: cat.bg, display: 'flex' }}>{cat.icon}</Box>
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: cat.color }}>
+                      {cat.count}
+                    </Typography>
+                  </Box>
+                  <Typography variant="h6" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, mb: 0.8, fontSize: '1.12rem' }}>
+                    {cat.name}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.84rem', lineHeight: 1.55, mb: 2 }}>
+                    {cat.desc}
+                  </Typography>
+                </Box>
+                <Typography variant="caption" sx={{ color: cat.color, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+                  Explore <ArrowForward sx={{ fontSize: 13 }} />
                 </Typography>
               </Card>
             </Grid>
@@ -1151,189 +909,191 @@ export default function Home() {
         </Grid>
       </Container>
 
-      {/* WHY AN ATELIER NAME MATTERS (PHILOSOPHY & CULTURE) */}
-      <Box sx={{ bgcolor: custom.cardWhite, py: { xs: 7, md: 9 }, borderTop: `1px solid ${custom.borderLight}`, borderBottom: `1px solid ${custom.borderLight}` }}>
+      {/* 3. MODERN SPLIT-RAIL LIVE NAME FINDER */}
+      <Box sx={{ bgcolor: custom.sectionAlt, py: { xs: 6, md: 9 }, borderTop: `1px solid ${custom.borderLight}`, borderBottom: `1px solid ${custom.borderLight}` }}>
         <Container maxWidth="lg">
-          <Box sx={{ textAlign: 'center', mb: 5 }}>
-            <Typography variant="overline" sx={{ color: custom.gold, letterSpacing: '0.18em', fontWeight: 800, fontSize: '0.74rem', display: 'block', mb: 0.8 }}>
-              SACRED NOMENCLATURE
+          <Box sx={{ mb: 4 }}>
+            <Typography variant="overline" sx={{ color: '#E91E8E', letterSpacing: '0.16em', fontWeight: 800, display: 'block', mb: 0.6 }}>
+              INSTANT MATCH ATELIER
             </Typography>
-            <Typography variant="h2" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: { xs: '2rem', md: '2.6rem' }, mb: 1 }}>
-              The Philosophy Behind a Sacred Name
+            <Typography variant="h2" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.85rem', md: '2.45rem' }, mb: 0.8 }}>
+              Interactive Name Finder
             </Typography>
-            <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 580, mx: 'auto', fontSize: '0.98rem' }}>
-              Why thoughtful parents choose names grounded in celestial harmony and ancestral heritage.
+            <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 540 }}>
+              Filter by gender, initial syllable, and lineage in real time.
             </Typography>
           </Box>
 
-          <Grid container spacing={3.5}>
-            {[
-              {
-                num: '01',
-                title: 'The Vibration of Aksharas',
-                desc: 'In classical Sanskrit grammar, every primal syllable carries acoustic resonance. The first sound a newborn hears shapes psychological composure, confidence, and internal equilibrium.',
-                highlight: 'Phonetic Harmony',
-              },
-              {
-                num: '02',
-                title: 'Planetary Nakshatra Synergy',
-                desc: 'Your child’s Moon transit across the 27 lunar mansions at birth activates auspicious energy channels. Aligning their naming initial harmonizes cosmic elements from day one.',
-                highlight: 'Astrological Alignment',
-              },
-              {
-                num: '03',
-                title: 'Modern International Fluency',
-                desc: 'A great name bridges tradition and global readiness. Our curated collections balance deep Vedic etymology with effortless pronunciation in London, New York, Paris, and Mumbai.',
-                highlight: 'Global Resonance',
-              },
-            ].map((card, i) => (
-              <Grid item xs={12} md={4} key={i}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3.5,
-                    borderRadius: '2px',
-                    bgcolor: alpha(custom.softCream, 0.6),
-                    border: `1px solid ${custom.borderLight}`,
-                    height: '100%',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    position: 'relative',
-                    transition: 'all 0.22s ease',
-                    '&:hover': {
-                      borderColor: custom.gold,
-                      transform: 'translateY(-2px)',
-                    },
-                  }}
+          <Grid container spacing={3} alignItems="flex-start">
+            {/* Left Filter Rail */}
+            <Grid item xs={12} md={3}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 2.5,
+                  borderRadius: '2px',
+                  bgcolor: custom.cardWhite,
+                  border: `1px solid ${custom.borderLight}`,
+                  borderTop: '3px solid #008CA8',
+                  position: { md: 'sticky' },
+                  top: { md: 88 },
+                }}
+              >
+                <Box sx={{ mb: 2.4 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#008CA8', display: 'block', mb: 1, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                    Gender Realm
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'Boy', label: 'Boy' },
+                      { id: 'Girl', label: 'Girl' },
+                    ].map((g) => (
+                      <Chip
+                        key={g.id}
+                        label={g.label}
+                        clickable
+                        onClick={() => setFilterGender(g.id)}
+                        sx={{
+                          flex: 1,
+                          borderRadius: '2px',
+                          bgcolor: filterGender === g.id ? '#008CA8' : 'transparent',
+                          color: filterGender === g.id ? '#FFFFFF' : 'text.primary',
+                          border: `1px solid ${filterGender === g.id ? '#008CA8' : custom.borderLight}`,
+                          fontWeight: 700,
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+
+                <Divider sx={{ my: 2, borderColor: custom.borderSubtle }} />
+
+                <Box sx={{ mb: 2.4 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#008CA8', display: 'block', mb: 1, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                    Initial Letter
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 0.6, flexWrap: 'wrap' }}>
+                    {['All', 'A', 'S', 'V', 'R', 'M', 'K', 'D'].map((ltr) => (
+                      <Chip
+                        key={ltr}
+                        label={ltr}
+                        size="small"
+                        clickable
+                        onClick={() => setFilterLetter(ltr)}
+                        sx={{
+                          borderRadius: '2px',
+                          bgcolor: filterLetter === ltr ? '#E91E8E' : 'transparent',
+                          color: filterLetter === ltr ? '#FFFFFF' : 'text.primary',
+                          border: `1px solid ${filterLetter === ltr ? '#E91E8E' : custom.borderLight}`,
+                          fontWeight: 700,
+                          minWidth: 32,
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+
+                <Divider sx={{ my: 2, borderColor: custom.borderSubtle }} />
+
+                <Box sx={{ mb: 2.4 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#008CA8', display: 'block', mb: 1, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                    Heritage &amp; Vibe
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.7 }}>
+                    {[
+                      { id: 'all', label: 'All Styles' },
+                      { id: 'Indian', label: 'Sanskrit & Vedic' },
+                      { id: 'Modern', label: 'Modern & Global' },
+                      { id: 'Zodiac', label: 'Zodiac & Rashi' },
+                    ].map((st) => (
+                      <Button
+                        key={st.id}
+                        size="small"
+                        onClick={() => setFilterStyle(st.id)}
+                        sx={{
+                          justifyContent: 'flex-start',
+                          borderRadius: '2px',
+                          px: 1.4,
+                          py: 0.7,
+                          bgcolor: filterStyle === st.id ? alpha('#008CA8', 0.1) : 'transparent',
+                          color: filterStyle === st.id ? '#008CA8' : 'text.secondary',
+                          border: `1px solid ${filterStyle === st.id ? alpha('#008CA8', 0.4) : 'transparent'}`,
+                          fontWeight: filterStyle === st.id ? 700 : 500,
+                        }}
+                      >
+                        {st.label}
+                      </Button>
+                    ))}
+                  </Box>
+                </Box>
+
+                <Button
+                  fullWidth
+                  variant="outlined"
+                  endIcon={<ArrowForward sx={{ fontSize: 15 }} />}
+                  onClick={() => navigate(filterGender === 'Girl' ? '/girl-names' : '/boy-names')}
+                  sx={{ borderRadius: '2px', py: 1 }}
                 >
-                  <Typography
-                    sx={{
-                      fontFamily: '"Cinzel", Georgia, serif',
-                      fontSize: '1.8rem',
-                      fontWeight: 800,
-                      color: alpha(custom.gold, 0.45),
-                      lineHeight: 1,
-                      mb: 1.5,
+                  Open Full Directory
+                </Button>
+              </Paper>
+            </Grid>
+
+            {/* Right Results Grid */}
+            <Grid item xs={12} md={9}>
+              {wizardResults.length === 0 ? (
+                <Paper sx={{ p: 5, textAlign: 'center', borderRadius: '2px', border: `1px solid ${custom.borderLight}` }}>
+                  <Typography variant="h6" sx={{ fontFamily: '"Philosopher", serif', mb: 1 }}>
+                    No exact matches for that combination
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    onClick={() => {
+                      setFilterGender('all');
+                      setFilterLetter('All');
+                      setFilterStyle('all');
                     }}
                   >
-                    {card.num}
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, mb: 1.2, fontSize: '1.25rem' }}>
-                    {card.title}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.7, fontSize: '0.88rem', flexGrow: 1, mb: 2 }}>
-                    {card.desc}
-                  </Typography>
-                  <Chip
-                    label={card.highlight}
-                    size="small"
-                    sx={{
-                      borderRadius: '2px',
-                      alignSelf: 'flex-start',
-                      bgcolor: alpha(custom.gold, 0.1),
-                      color: isDark ? '#E5C158' : '#8F6E13',
-                      fontWeight: 700,
-                      fontSize: '0.7rem',
-                    }}
-                  />
+                    Reset Filters
+                  </Button>
                 </Paper>
-              </Grid>
-            ))}
+              ) : (
+                <Grid container spacing={2.2}>
+                  {wizardResults.map((item, idx) => (
+                    <Grid item xs={12} sm={6} lg={4} key={`${item.name}-${idx}`}>
+                      <NameCard
+                        name={item.name}
+                        meaning={item.meaning}
+                        gender={item.gender}
+                        origin={item.origin}
+                        zodiac={item.zodiac}
+                        isFavorite={isFavorite(item.name)}
+                        onToggleFavorite={handleToggleFavorite}
+                        index={idx}
+                      />
+                    </Grid>
+                  ))}
+                </Grid>
+              )}
+            </Grid>
           </Grid>
         </Container>
       </Box>
 
-      {/* PARENT VOICES & TESTIMONIALS */}
-      <Container maxWidth="lg" sx={{ py: { xs: 7, md: 9 } }}>
-        <Box sx={{ textAlign: 'center', mb: 5.5 }}>
-          <Typography variant="overline" sx={{ color: custom.gold, letterSpacing: '0.18em', fontWeight: 800, fontSize: '0.74rem', display: 'block', mb: 0.8 }}>
-            CHERISHED BLESSINGS
-          </Typography>
-          <Typography variant="h2" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: { xs: '2rem', md: '2.6rem' }, mb: 1 }}>
-            Words From Grateful Parents
-          </Typography>
-          <Typography variant="body1" sx={{ color: 'text.secondary', maxWidth: 540, mx: 'auto', fontSize: '0.98rem' }}>
-            Stories from families who discovered their child's lifelong identity through our compendium.
-          </Typography>
-        </Box>
+      {/* 4. BOY & GIRL REALM SHOWCASE */}
+      <BoyGirlShowcase />
 
-        <Grid container spacing={3}>
-          {[
-            {
-              quote: 'Finding Vihaan’s name with its exact Rohini Nakshatra syllable was effortless. The native pronunciation audio gave our whole family confidence.',
-              parent: 'Priya & Rohan M.',
-              location: 'London, UK',
-              nameChosen: 'Vihaan',
-            },
-            {
-              quote: 'The Twin Harmony pairing gave us Aarav & Aanya. The meanings complement each other like sacred poetry. Best naming tool on the internet.',
-              parent: 'Ananya & Vikram K.',
-              location: 'Mumbai, India',
-              nameChosen: 'Aarav & Aanya',
-            },
-            {
-              quote: 'Architectural, sharp, and deeply authentic. Not just another generic list, but a true heritage atelier. We found Kiara here and couldn’t be happier.',
-              parent: 'Sneha & David S.',
-              location: 'New York, USA',
-              nameChosen: 'Kiara',
-            },
-          ].map((t, i) => (
-            <Grid item xs={12} md={4} key={i}>
-              <Paper
-                elevation={0}
-                sx={{
-                  p: 3.5,
-                  borderRadius: '2px',
-                  bgcolor: custom.cardWhite,
-                  border: `1px solid ${custom.borderLight}`,
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-                }}
-              >
-                <Box sx={{ mb: 2 }}>
-                  <Box sx={{ display: 'flex', color: '#D4AF37', fontSize: '0.92rem', mb: 1.5 }}>
-                    ★★★★★
-                  </Box>
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      fontFamily: '"Cormorant Garamond", Georgia, serif',
-                      fontStyle: 'italic',
-                      fontSize: '1.1rem',
-                      lineHeight: 1.55,
-                      color: 'text.secondary',
-                    }}
-                  >
-                    “{t.quote}”
-                  </Typography>
-                </Box>
-                <Box sx={{ pt: 2, borderTop: `1px solid ${custom.borderLight}` }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, fontSize: '0.88rem' }}>
-                    {t.parent}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', fontSize: '0.74rem' }}>
-                    {t.location} • Chose <Box component="span" sx={{ color: custom.coral, fontWeight: 700 }}>"{t.nameChosen}"</Box>
-                  </Typography>
-                </Box>
-              </Paper>
-            </Grid>
-          ))}
-        </Grid>
-      </Container>
-
-      {/* LATEST FROM THE BLOG */}
-      <Box sx={{ bgcolor: custom.sectionAlt, py: { xs: 7, md: 9 }, borderTop: `1px solid ${custom.borderLight}`, borderBottom: `1px solid ${custom.borderLight}` }}>
+      {/* 5. EDITORIAL MAGAZINE BLOG BENTO */}
+      <Box sx={{ bgcolor: custom.sectionAlt, py: { xs: 6, md: 9 }, borderTop: `1px solid ${custom.borderLight}`, borderBottom: `1px solid ${custom.borderLight}` }}>
         <Container maxWidth="lg">
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4.5, flexWrap: 'wrap', gap: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4, flexWrap: 'wrap', gap: 2 }}>
             <Box>
-              <Typography variant="overline" sx={{ color: custom.gold, letterSpacing: '0.15em', fontWeight: 800, display: 'block', mb: 0.8 }}>
+              <Typography variant="overline" sx={{ color: custom.gold, letterSpacing: '0.16em', fontWeight: 800, display: 'block', mb: 0.6 }}>
                 EDITORIAL COMPENDIUM
               </Typography>
-              <Typography variant="h2" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.8rem', md: '2.4rem' } }}>
-                Latest from Our Baby Naming Atelier
+              <Typography variant="h2" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.85rem', md: '2.45rem' } }}>
+                Latest from Our Naming Atelier
               </Typography>
             </Box>
             <Button endIcon={<ArrowForward sx={{ fontSize: 16 }} />} onClick={() => navigate('/blogs')} sx={{ borderRadius: '2px', fontWeight: 700 }}>
@@ -1341,11 +1101,12 @@ export default function Home() {
             </Button>
           </Box>
 
-          <Grid container spacing={3}>
-            {blogPosts.slice(0, 3).map((post) => (
-              <Grid item xs={12} sm={6} md={4} key={post.id}>
+          <Grid container spacing={2.5} alignItems="stretch">
+            {/* Featured Large Editorial Card */}
+            {featuredBlog && (
+              <Grid item xs={12} md={6}>
                 <Card
-                  onClick={() => navigate(`/blogs/${post.slug}`)}
+                  onClick={() => navigate(`/blogs/${featuredBlog.slug}`)}
                   sx={{
                     cursor: 'pointer',
                     borderRadius: '2px',
@@ -1355,99 +1116,210 @@ export default function Home() {
                     display: 'flex',
                     flexDirection: 'column',
                     overflow: 'hidden',
-                    transition: 'all 0.22s ease',
+                    boxShadow: custom.cardShadow,
                     '&:hover': {
                       transform: 'translateY(-3px)',
-                      boxShadow: '0 8px 22px rgba(0,0,0,0.06)',
-                      borderColor: custom.coral,
+                      boxShadow: custom.cardHoverShadow,
+                      borderColor: '#008CA8',
                     },
                   }}
                 >
                   <Box
                     component="img"
-                    src={post.featuredImage}
-                    alt={post.title}
-                    sx={{ width: '100%', height: 180, objectFit: 'cover' }}
+                    src={featuredBlog.featuredImage}
+                    alt={featuredBlog.title}
+                    sx={{ width: '100%', height: { xs: 200, sm: 250 }, objectFit: 'cover' }}
                   />
-                  <CardContent sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1.2 }}>
-                      <Chip label={post.tags[0]} size="small" sx={{ borderRadius: '2px', bgcolor: alpha(custom.coral, 0.08), color: custom.coral, fontWeight: 700 }} />
-                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{post.readTime}</Typography>
+                  <CardContent sx={{ p: { xs: 2.5, sm: 3.2 }, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+                      <Chip label={featuredBlog.tags[0]} size="small" sx={{ borderRadius: '2px', bgcolor: alpha('#008CA8', 0.08), color: '#008CA8', fontWeight: 700 }} />
+                      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{featuredBlog.readTime}</Typography>
                     </Box>
-                    <Typography variant="h6" sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, fontSize: '1.1rem', mb: 1.2, lineHeight: 1.3 }}>
-                      {post.title}
+                    <Typography variant="h4" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.3rem', sm: '1.5rem' }, mb: 1.2, lineHeight: 1.28 }}>
+                      {featuredBlog.title}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2, flexGrow: 1, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: '0.84rem' }}>
-                      {post.excerpt}
+                    <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2.5, flexGrow: 1, lineHeight: 1.65 }}>
+                      {featuredBlog.excerpt}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: custom.coral, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.5, mt: 'auto' }}>
-                      Read Guide <ArrowForward sx={{ fontSize: 12 }} />
+                    <Typography variant="caption" sx={{ color: '#008CA8', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 0.6 }}>
+                      Read Featured Guide <ArrowForward sx={{ fontSize: 13 }} />
                     </Typography>
                   </CardContent>
                 </Card>
               </Grid>
-            ))}
+            )}
+
+            {/* Right Column: Two Stacked Horizontal Cards */}
+            <Grid item xs={12} md={6}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, height: '100%' }}>
+                {sideBlogs.map((post) => (
+                  <Card
+                    key={post.id}
+                    onClick={() => navigate(`/blogs/${post.slug}`)}
+                    sx={{
+                      cursor: 'pointer',
+                      borderRadius: '2px',
+                      bgcolor: custom.cardWhite,
+                      border: `1px solid ${custom.borderLight}`,
+                      flex: 1,
+                      display: 'flex',
+                      flexDirection: { xs: 'column', sm: 'row' },
+                      overflow: 'hidden',
+                      boxShadow: custom.cardShadow,
+                      '&:hover': {
+                        transform: 'translateY(-2px)',
+                        boxShadow: custom.cardHoverShadow,
+                        borderColor: '#E91E8E',
+                      },
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={post.featuredImage}
+                      alt={post.title}
+                      sx={{ width: { xs: '100%', sm: 190 }, height: { xs: 160, sm: 'auto' }, objectFit: 'cover', flexShrink: 0 }}
+                    />
+                    <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flexGrow: 1 }}>
+                      <Box>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                          <Chip label={post.tags[0]} size="small" sx={{ borderRadius: '2px', bgcolor: alpha('#E91E8E', 0.08), color: '#E91E8E', fontWeight: 700 }} />
+                          <Typography variant="caption" sx={{ color: 'text.secondary' }}>{post.readTime}</Typography>
+                        </Box>
+                        <Typography variant="h6" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: '1.08rem', mb: 0.8, lineHeight: 1.3 }}>
+                          {post.title}
+                        </Typography>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.84rem', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                          {post.excerpt}
+                        </Typography>
+                      </Box>
+                      <Typography variant="caption" sx={{ color: '#E91E8E', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 0.5, mt: 1.5 }}>
+                        Read Article <ArrowForward sx={{ fontSize: 12 }} />
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                ))}
+              </Box>
+            </Grid>
           </Grid>
         </Container>
       </Box>
 
-      {/* SEO FAQ SECTION WITH SHARP ACCORDIONS */}
-      <Container maxWidth="md" sx={{ py: { xs: 7, md: 9 } }}>
-        <Box sx={{ textAlign: 'center', mb: 4.5 }}>
-          <Typography variant="overline" sx={{ color: custom.gold, letterSpacing: '0.15em', fontWeight: 800, display: 'block', mb: 0.8 }}>
-            FREQUENTLY ASKED QUESTIONS
-          </Typography>
-          <Typography variant="h2" sx={{ fontFamily: '"Cinzel", "Playfair Display", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.8rem', md: '2.4rem' }, mb: 1 }}>
-            Everything You Need to Know
-          </Typography>
-          <Typography variant="body1" sx={{ color: 'text.secondary', fontSize: '0.96rem' }}>
-            Answers to common questions about baby naming, trends, astrology, and saving favorites.
-          </Typography>
-        </Box>
-
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-          {FAQ_LIST.map((faq, i) => (
-            <Accordion
-              key={i}
-              elevation={0}
-              sx={{
-                bgcolor: custom.cardWhite,
-                border: `1px solid ${custom.borderLight}`,
-                borderRadius: '2px !important',
-                '&::before': { display: 'none' },
-                overflow: 'hidden',
-              }}
-            >
-              <AccordionSummary expandIcon={<ExpandMore sx={{ color: custom.coral }} />} sx={{ px: 2.5, py: 0.8 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.98rem' }}>
-                  {faq.q}
+      {/* 6. PARENT VOICES & SPLIT FAQ SECTION */}
+      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
+        {/* Compact Parent Voices Strip */}
+        <Grid container spacing={2.5} sx={{ mb: { xs: 6, md: 9 } }}>
+          {[
+            {
+              quote: 'Finding Vihaan’s name with its exact Rohini Nakshatra syllable was effortless. The pronunciation audio gave our family confidence.',
+              parent: 'Priya & Rohan M.',
+              meta: 'London • Chose Vihaan',
+              accent: '#008CA8',
+            },
+            {
+              quote: 'The Twin Harmony pairing gave us Aarav & Aanya. The meanings complement each other like sacred poetry.',
+              parent: 'Ananya & Vikram K.',
+              meta: 'Mumbai • Chose Aarav & Aanya',
+              accent: '#E91E8E',
+            },
+            {
+              quote: 'Architectural, sharp, and deeply authentic. Not just another generic list, but a true heritage atelier.',
+              parent: 'Sneha & David S.',
+              meta: 'New York • Chose Kiara',
+              accent: '#D97706',
+            },
+          ].map((t, i) => (
+            <Grid item xs={12} md={4} key={i}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: 3,
+                  borderRadius: '2px',
+                  bgcolor: custom.cardWhite,
+                  border: `1px solid ${custom.borderLight}`,
+                  borderTop: `2.5px solid ${t.accent}`,
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontFamily: '"Cormorant Garamond", Georgia, serif',
+                    fontStyle: 'italic',
+                    fontSize: '1.08rem',
+                    lineHeight: 1.55,
+                    color: 'text.secondary',
+                    mb: 2,
+                  }}
+                >
+                  “{t.quote}”
                 </Typography>
-              </AccordionSummary>
-              <AccordionDetails sx={{ px: 2.5, pb: 2.5, pt: 0 }}>
-                <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75, fontSize: '0.9rem' }}>
-                  {faq.a}
-                </Typography>
-              </AccordionDetails>
-            </Accordion>
+                <Box sx={{ pt: 1.5, borderTop: `1px solid ${custom.borderSubtle}` }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.86rem' }}>
+                    {t.parent}
+                  </Typography>
+                  <Typography variant="caption" sx={{ color: t.accent, fontWeight: 600 }}>
+                    {t.meta}
+                  </Typography>
+                </Box>
+              </Paper>
+            </Grid>
           ))}
-        </Box>
-        <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mt: 5, flexWrap: 'wrap' }}>
-          <Button
-            variant="outlined"
-            endIcon={<ArrowForward sx={{ fontSize: 16 }} />}
-            onClick={() => navigate('/about')}
-            sx={{ borderRadius: '2px' }}
-          >
-            About PickBaby Name Atelier
-          </Button>
-          <Button
-            variant="text"
-            onClick={() => navigate('/terms')}
-            sx={{ borderRadius: '2px', color: 'text.secondary', '&:hover': { color: custom.coral } }}
-          >
-            Terms &amp; Conditions
-          </Button>
-        </Box>
+        </Grid>
+
+        {/* Split-Column FAQ */}
+        <Grid container spacing={4} alignItems="flex-start">
+          <Grid item xs={12} md={5}>
+            <Typography variant="overline" sx={{ color: '#008CA8', letterSpacing: '0.16em', fontWeight: 800, display: 'block', mb: 0.8 }}>
+              FREQUENTLY ASKED QUESTIONS
+            </Typography>
+            <Typography variant="h2" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.85rem', md: '2.35rem' }, mb: 1.5 }}>
+              Everything You Need to Know
+            </Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75, mb: 3 }}>
+              Answers to common questions about baby naming, Vedic Rashi syllables, pronunciation tools, and saving your shortlist.
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+              <Button variant="outlined" endIcon={<ArrowForward sx={{ fontSize: 15 }} />} onClick={() => navigate('/about')} sx={{ borderRadius: '2px' }}>
+                About Our Atelier
+              </Button>
+              <Button variant="text" onClick={() => navigate('/terms')} sx={{ borderRadius: '2px', color: 'text.secondary' }}>
+                Terms &amp; Conditions
+              </Button>
+            </Box>
+          </Grid>
+
+          <Grid item xs={12} md={7}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.4 }}>
+              {FAQ_LIST.map((faq, i) => (
+                <Accordion
+                  key={i}
+                  elevation={0}
+                  sx={{
+                    bgcolor: custom.cardWhite,
+                    border: `1px solid ${custom.borderLight}`,
+                    borderRadius: '2px !important',
+                    '&::before': { display: 'none' },
+                    overflow: 'hidden',
+                  }}
+                >
+                  <AccordionSummary expandIcon={<ExpandMore sx={{ color: '#008CA8' }} />} sx={{ px: 2.5, py: 0.6 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 700, fontSize: '0.96rem', fontStyle: 'normal', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
+                      {faq.q}
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails sx={{ px: 2.5, pb: 2.4, pt: 0 }}>
+                    <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75, fontSize: '0.9rem' }}>
+                      {faq.a}
+                    </Typography>
+                  </AccordionDetails>
+                </Accordion>
+              ))}
+            </Box>
+          </Grid>
+        </Grid>
       </Container>
     </Box>
   );

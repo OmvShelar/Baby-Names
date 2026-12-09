@@ -167,7 +167,7 @@ export default function GirlNames() {
                 minWidth: 260,
                 '& .MuiOutlinedInput-root': {
                   bgcolor: custom.cardWhite,
-                  borderRadius: '4px',
+                  borderRadius: '2px',
                   boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
                 },
               }}
@@ -177,7 +177,7 @@ export default function GirlNames() {
               sx={{
                 height: 42,
                 px: 1,
-                borderRadius: '3px',
+                borderRadius: '2px',
                 bgcolor: alpha('#E11D48', 0.1),
                 color: '#E11D48',
                 fontWeight: 700,
@@ -224,7 +224,7 @@ export default function GirlNames() {
       {/* Names Grid */}
       <Container maxWidth="lg" sx={{ py: 4 }}>
         {filteredNames.length === 0 ? (
-          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: 4, bgcolor: custom.cardWhite }}>
+          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: '2px', bgcolor: custom.cardWhite }}>
             <Girl sx={{ fontSize: 56, color: alpha('#E11D48', 0.3), mb: 2 }} />
             <Typography variant="h5" sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, mb: 1 }}>
               No girl names found
