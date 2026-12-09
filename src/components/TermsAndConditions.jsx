@@ -19,6 +19,7 @@ import {
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import SEO from './SEO';
+import { useSiteData } from '../contexts/SiteDataContext';
 import { VerifiedShieldIcon } from './icons/CustomIcons';
 
 const SECTIONS = [
@@ -101,6 +102,9 @@ export default function TermsAndConditions() {
   const isDark = theme.palette.mode === 'dark';
   const custom = theme.palette.custom;
   const navigate = useNavigate();
+  const { siteData } = useSiteData();
+  const terms = siteData.terms;
+  const dynamicSections = terms.sections || SECTIONS;
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
@@ -135,7 +139,7 @@ export default function TermsAndConditions() {
             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
               <Chip
                 icon={<VerifiedShieldIcon size={15} color="#008CA8" />}
-                label="ATELIER GOVERNANCE & LEGAL"
+                label={terms.badge}
                 sx={{
                   borderRadius: '2px',
                   bgcolor: alpha('#008CA8', 0.08),
@@ -158,7 +162,7 @@ export default function TermsAndConditions() {
                 mb: 1.5,
               }}
             >
-              Terms &amp;{' '}
+              {terms.titlePrefix}{' '}
               <Box
                 component="span"
                 sx={{
@@ -166,7 +170,7 @@ export default function TermsAndConditions() {
                   color: '#E91E8E',
                 }}
               >
-                Conditions
+                {terms.titleHighlight}
               </Box>
             </Typography>
 
@@ -175,13 +179,13 @@ export default function TermsAndConditions() {
               align="center"
               sx={{ color: 'text.secondary', maxWidth: 640, mx: 'auto', lineHeight: 1.7, mb: 2 }}
             >
-              Clear, transparent guidelines governing your use of the PickBaby Name Atelier compendium, favorites shortlist, and editorial resources.
+              {terms.subtitle}
             </Typography>
 
             <Box sx={{ display: 'flex', justifyContent: 'center' }}>
               <Chip
                 icon={<GavelOutlined sx={{ fontSize: 14 }} />}
-                label="Effective & Last Updated: December 2026"
+                label={terms.effectiveDate}
                 size="small"
                 sx={{
                   borderRadius: '2px',
@@ -224,7 +228,7 @@ export default function TermsAndConditions() {
               </Box>
 
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.6 }}>
-                {SECTIONS.map((sec) => (
+                {dynamicSections.map((sec) => (
                   <Button
                     key={sec.id}
                     onClick={() => scrollToSection(sec.id)}
@@ -268,7 +272,7 @@ export default function TermsAndConditions() {
           {/* Clauses List */}
           <Grid item xs={12} md={8}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-              {SECTIONS.map((sec, idx) => (
+              {dynamicSections.map((sec, idx) => (
                 <Paper
                   id={sec.id}
                   key={sec.id}

@@ -11,12 +11,15 @@ import {
 import { FaFacebookF, FaInstagram, FaTwitter, FaWhatsapp } from 'react-icons/fa';
 import { FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
 import { useTheme } from '../contexts/ThemeContext';
+import { useSiteData } from '../contexts/SiteDataContext';
 import { useNavigate } from 'react-router-dom';
 import BrandLogo from './ui/BrandLogo';
 import { FiligreeHeartIcon } from './icons/CustomIcons';
 
 export default function Footer() {
   const { isDarkMode } = useTheme();
+  const { siteData } = useSiteData();
+  const footerData = siteData.footer;
   const muiTheme = useMuiTheme();
   const navigate = useNavigate();
   const custom = muiTheme.palette.custom;
@@ -47,9 +50,10 @@ export default function Footer() {
       links: [
         { label: 'About Our Atelier', path: '/about' },
         { label: 'Terms & Conditions', path: '/terms' },
-        { icon: <FiPhone />, label: '(+91) 7796196502', href: 'tel:+917796196502' },
-        { icon: <FiMail />, label: 'pickbabyname@gmail.com', href: 'mailto:pickbabyname@gmail.com' },
-        { icon: <FiMapPin />, label: 'Kolhapur, Maharashtra, India' },
+        { label: 'Admin Panel', path: '/admin' },
+        { icon: <FiPhone />, label: footerData.phone, href: footerData.phoneHref },
+        { icon: <FiMail />, label: footerData.email, href: footerData.emailHref },
+        { icon: <FiMapPin />, label: footerData.location },
       ],
     },
   ];
@@ -93,15 +97,15 @@ export default function Footer() {
                 maxWidth: 340,
               }}
             >
-              Curating meaningful nomenclature steeped in Vedic heritage, planetary constellations, and modern global sophistication for the next generation.
+              {footerData.description}
             </Typography>
 
             <Box sx={{ display: 'flex', gap: 1.2 }}>
               {[
-                { icon: <FaFacebookF size={14} />, href: 'https://facebook.com', color: '#1877F2' },
-                { icon: <FaTwitter size={14} />, href: 'https://twitter.com', color: '#1DA1F2' },
-                { icon: <FaInstagram size={14} />, href: 'https://instagram.com', color: '#E4405F' },
-                { icon: <FaWhatsapp size={14} />, href: 'https://wa.me/+917796196502', color: '#25D366' },
+                { icon: <FaFacebookF size={14} />, href: footerData.facebookUrl, color: '#1877F2' },
+                { icon: <FaTwitter size={14} />, href: footerData.twitterUrl, color: '#1DA1F2' },
+                { icon: <FaInstagram size={14} />, href: footerData.instagramUrl, color: '#E4405F' },
+                { icon: <FaWhatsapp size={14} />, href: footerData.whatsappUrl, color: '#25D366' },
               ].map((social, i) => (
                 <IconButton
                   key={i}
@@ -205,7 +209,7 @@ export default function Footer() {
           }}
         >
           <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.8rem', letterSpacing: '0.02em', textAlign: { xs: 'center', sm: 'left' } }}>
-            © {new Date().getFullYear()} PickBaby Name Atelier. Crafted for discerning parents worldwide.
+            © {new Date().getFullYear()} {footerData.copyrightText}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', justifyContent: 'center' }}>
             <Box

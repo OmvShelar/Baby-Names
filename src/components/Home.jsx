@@ -31,8 +31,7 @@ import {
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { namesDatabase } from '../data/data';
-import { blogPosts } from '../data/blogsData';
+import { useSiteData } from '../contexts/SiteDataContext';
 import { useFavorites } from './ui/FavoritesProvider';
 import BoyGirlShowcase from './ui/BoyGirlShowcase';
 import NameCard from './NameCard';
@@ -151,18 +150,23 @@ export default function Home() {
   const [isSpeakingSpotlight, setIsSpeakingSpotlight] = useState(false);
   const [spotlightCopied, setSpotlightCopied] = useState(false);
 
+  const { siteData } = useSiteData();
+  const { namesDatabase, blogPosts, home } = siteData;
+  const spotlightList = home.spotlightNames?.length ? home.spotlightNames : SPOTLIGHT_NAMES;
+  const faqList = home.faqs?.length ? home.faqs : FAQ_LIST;
+
   const { toggleFavorite, isFavorite } = useFavorites();
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const custom = theme.palette.custom;
 
-  const currentSpotlight = SPOTLIGHT_NAMES[spotlightIdx % SPOTLIGHT_NAMES.length];
+  const currentSpotlight = spotlightList[spotlightIdx % spotlightList.length];
   const isSpotlightGirl = currentSpotlight.gender === 'Girl';
   const spotlightColor = isSpotlightGirl ? '#E91E8E' : '#008CA8';
 
   const handleNextSpotlight = () => {
-    setSpotlightIdx((prev) => (prev + 1) % SPOTLIGHT_NAMES.length);
+    setSpotlightIdx((prev) => (prev + 1) % spotlightList.length);
   };
 
   const handleSpeakSpotlight = (e) => {
@@ -192,71 +196,24 @@ export default function Home() {
     }
   };
 
-  const featuredRealms = [
-    {
-      num: '01',
-      name: 'Royal Boy Names',
-      desc: 'Noble, valorous & enduring titles crafted for your little prince — from Vedic classics to crisp modern favorites.',
-      icon: <CrownPrinceIcon size={24} color="#008CA8" />,
-      path: '/boy-names',
-      count: '25,000+ Names',
-      color: '#008CA8',
-      bg: alpha('#008CA8', 0.08),
-    },
-    {
-      num: '02',
-      name: 'Graceful Girl Names',
-      desc: 'Lyrical, poetic & Goddess Lakshmi virtues — luminous names with effortless pronunciation and timeless charm.',
-      icon: <PrincessTiaraIcon size={24} color="#E91E8E" />,
-      path: '/girl-names',
-      count: '28,000+ Names',
-      color: '#E91E8E',
-      bg: alpha('#E91E8E', 0.08),
-    },
+  const featuredRealms = (home.featuredRealms || []).map((r, idx) => ({
+    ...r,
+    icon: idx === 0 ? <CrownPrinceIcon size={24} color={r.color} /> : <PrincessTiaraIcon size={24} color={r.color} />,
+    bg: alpha(r.color, 0.08),
+  }));
+
+  const realmIcons = [
+    <VedicLotusIcon size={22} color="#0D9488" />,
+    <ModernSparkleIcon size={22} color="#00AEEF" />,
+    <AstrologyCompassIcon size={22} color="#D97706" />,
+    <FeatherQuillIcon size={22} color="#E91E8E" />,
   ];
 
-  const secondaryRealms = [
-    {
-      num: '03',
-      name: 'Vedic & Sanskrit',
-      desc: 'Ancient sacred scriptures & spiritual roots',
-      icon: <VedicLotusIcon size={22} color="#0D9488" />,
-      path: '/indian-names',
-      count: '18,000+',
-      color: '#0D9488',
-      bg: alpha('#0D9488', 0.08),
-    },
-    {
-      num: '04',
-      name: 'Modern & Global',
-      desc: 'Crisp 2-syllable internationally fluent names',
-      icon: <ModernSparkleIcon size={22} color="#00AEEF" />,
-      path: '/modern-names',
-      count: '10,000+',
-      color: '#00AEEF',
-      bg: alpha('#00AEEF', 0.08),
-    },
-    {
-      num: '05',
-      name: 'Zodiac & Nakshatra',
-      desc: 'Birth syllables aligned to 27 Moon mansions',
-      icon: <AstrologyCompassIcon size={22} color="#D97706" />,
-      path: '/zodiac-names',
-      count: '12,000+',
-      color: '#D97706',
-      bg: alpha('#D97706', 0.08),
-    },
-    {
-      num: '06',
-      name: 'Editorial Guides',
-      desc: 'Naming rules, twin pairs & 2026 forecasts',
-      icon: <FeatherQuillIcon size={22} color="#E91E8E" />,
-      path: '/blogs',
-      count: 'Curated',
-      color: '#E91E8E',
-      bg: alpha('#E91E8E', 0.08),
-    },
-  ];
+  const secondaryRealms = (home.secondaryRealms || []).map((r, idx) => ({
+    ...r,
+    icon: realmIcons[idx % realmIcons.length],
+    bg: alpha(r.color, 0.08),
+  }));
 
   const allFlattenedNames = useMemo(() => {
     const list = [];
@@ -273,7 +230,7 @@ export default function Home() {
       });
     });
     return list;
-  }, []);
+  }, [namesDatabase]);
 
   const wizardResults = useMemo(() => {
     return allFlattenedNames
@@ -391,7 +348,7 @@ export default function Home() {
                         fontSize: '0.7rem',
                       }}
                     >
-                      PICKBABY NAME ATELIER • 2026 COMPENDIUM
+                      {home.eyebrow}
                     </Typography>
                   </Box>
                 </motion.div>
@@ -409,7 +366,7 @@ export default function Home() {
                       color: 'text.primary',
                     }}
                   >
-                    A Sacred Name for Your{' '}
+                    {home.headlinePrefix}{' '}
                     <Box
                       component="span"
                       sx={{
@@ -420,7 +377,7 @@ export default function Home() {
                         display: 'inline-block',
                       }}
                     >
-                      Little Miracle
+                      {home.headlineHighlight}
                     </Box>
                   </Typography>
                 </motion.div>
@@ -436,7 +393,7 @@ export default function Home() {
                       maxWidth: 560,
                     }}
                   >
-                    Discover 50,000+ auspicious names steeped in Sanskrit etymology, celestial Rashi &amp; Nakshatra alignment, and effortless modern pronunciation.
+                    {home.subtitle}
                   </Typography>
                 </motion.div>
 
@@ -462,7 +419,7 @@ export default function Home() {
                   >
                     <TextField
                       fullWidth
-                      placeholder="Search name, meaning, or origin (e.g. Vihaan, Light, Sanskrit)..."
+                      placeholder={home.searchPlaceholder}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       variant="standard"
@@ -500,7 +457,7 @@ export default function Home() {
                         fontWeight: 700,
                       }}
                     >
-                      Search Names
+                      {home.searchButtonLabel}
                     </Button>
                   </Paper>
                 </motion.div>
@@ -521,7 +478,7 @@ export default function Home() {
                     >
                       Trending:
                     </Typography>
-                    {['Aarav', 'Saanvi', 'Vihaan', 'Diya', 'Leo', 'Kiara', 'Advait'].map((tr) => (
+                    {(home.trendingTags || []).map((tr) => (
                       <Chip
                         key={tr}
                         label={tr}
@@ -550,11 +507,7 @@ export default function Home() {
 
               {/* Sharp 3-Cell Metric Strip anchored at bottom of left hero */}
               <Grid container spacing={1.5}>
-                {[
-                  { val: '50,000+', lbl: 'Verified Names', color: '#008CA8' },
-                  { val: '27', lbl: 'Lunar Nakshatras', color: '#D97706' },
-                  { val: '4.98 ★', lbl: '250k+ Parents', color: '#E91E8E' },
-                ].map((m) => (
+                {(home.metrics || []).map((m) => (
                   <Grid item xs={4} key={m.lbl}>
                     <Box
                       sx={{
@@ -1208,26 +1161,7 @@ export default function Home() {
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
         {/* Compact Parent Voices Strip */}
         <Grid container spacing={2.5} sx={{ mb: { xs: 6, md: 9 } }}>
-          {[
-            {
-              quote: 'Finding Vihaan’s name with its exact Rohini Nakshatra syllable was effortless. The pronunciation audio gave our family confidence.',
-              parent: 'Priya & Rohan M.',
-              meta: 'London • Chose Vihaan',
-              accent: '#008CA8',
-            },
-            {
-              quote: 'The Twin Harmony pairing gave us Aarav & Aanya. The meanings complement each other like sacred poetry.',
-              parent: 'Ananya & Vikram K.',
-              meta: 'Mumbai • Chose Aarav & Aanya',
-              accent: '#E91E8E',
-            },
-            {
-              quote: 'Architectural, sharp, and deeply authentic. Not just another generic list, but a true heritage atelier.',
-              parent: 'Sneha & David S.',
-              meta: 'New York • Chose Kiara',
-              accent: '#D97706',
-            },
-          ].map((t, i) => (
+          {(home.testimonials || []).map((t, i) => (
             <Grid item xs={12} md={4} key={i}>
               <Paper
                 elevation={0}
@@ -1293,7 +1227,7 @@ export default function Home() {
 
           <Grid item xs={12} md={7}>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.4 }}>
-              {FAQ_LIST.map((faq, i) => (
+              {faqList.map((faq, i) => (
                 <Accordion
                   key={i}
                   elevation={0}

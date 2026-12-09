@@ -1,8 +1,11 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 import logoImg from '../../assets/logo.png';
+import { useSiteData } from '../../contexts/SiteDataContext';
 
 export default function BrandLogo({ size = 'navbar', onClick, showSubtitle = true, sx = {} }) {
+  const { siteData } = useSiteData();
+  const branding = siteData.branding;
   const isSmall = size === 'small';
   const isNavbar = size === 'navbar';
   const isLarge = size === 'large';
@@ -79,7 +82,7 @@ export default function BrandLogo({ size = 'navbar', onClick, showSubtitle = tru
               fontWeight: 700,
             }}
           >
-            Pick
+            {branding.brandPart1}
           </Box>
           <Box
             component="span"
@@ -88,7 +91,7 @@ export default function BrandLogo({ size = 'navbar', onClick, showSubtitle = tru
               fontWeight: 700,
             }}
           >
-            Baby
+            {branding.brandPart2}
           </Box>
           <Box
             component="span"
@@ -98,7 +101,7 @@ export default function BrandLogo({ size = 'navbar', onClick, showSubtitle = tru
               ml: 0.4,
             }}
           >
-            Name
+            {branding.brandPart3}
           </Box>
         </Typography>
 

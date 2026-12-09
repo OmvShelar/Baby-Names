@@ -23,7 +23,7 @@ import {
   ArrowForward,
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
-import { blogPosts, blogCategories } from '../data/blogsData';
+import { useSiteData } from '../contexts/SiteDataContext';
 import SEO from './SEO';
 import { FeatherQuillIcon } from './icons/CustomIcons';
 
@@ -35,6 +35,8 @@ const fadeInUp = {
 export default function Blogs() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const { siteData } = useSiteData();
+  const { blogPosts, blogCategories } = siteData;
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
@@ -51,7 +53,7 @@ export default function Blogs() {
         post.tags.some((tag) => tag.toLowerCase().includes(query));
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [blogPosts, selectedCategory, searchQuery]);
 
   const featuredPost = blogPosts[0];
 

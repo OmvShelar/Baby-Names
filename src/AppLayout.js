@@ -24,6 +24,8 @@ import Blogs from './components/Blogs';
 import BlogPost from './components/BlogPost';
 import AboutUs from './components/AboutUs';
 import TermsAndConditions from './components/TermsAndConditions';
+import AdminPanel from './components/AdminPanel';
+import { useSiteData } from './contexts/SiteDataContext';
 import { useFavorites } from './components/ui/FavoritesProvider';
 import BrandLogo from './components/ui/BrandLogo';
 import {
@@ -50,42 +52,48 @@ const NAV_ITEMS = [
   { label: 'About', path: '/about', renderIcon: (active) => <BrandCrestIcon size={17} /> },
 ];
 
-const WhatsAppButton = () => (
-  <Box
-    component={motion.div}
-    initial={{ scale: 0 }}
-    animate={{ scale: 1 }}
-    transition={{ delay: 1, type: 'spring', stiffness: 200 }}
-    sx={{ position: 'fixed', bottom: { xs: 16, sm: 24 }, right: { xs: 16, sm: 24 }, zIndex: 1300 }}
-  >
-    <Box title="Speak with a Baby Naming Specialist on WhatsApp">
-      <IconButton
-        href="https://wa.me/+917796196502?text=Hello%2C%20I%20would%20like%20guidance%20on%20choosing%20a%20baby%20name"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        sx={{
-          width: { xs: 48, sm: 56 },
-          height: { xs: 48, sm: 56 },
-          borderRadius: '2px', // Sharp architectural profile
-          background: 'linear-gradient(135deg, #1E7E34 0%, #125E27 100%)',
-          color: '#FFFFFF',
-          border: '1.5px solid rgba(0, 174, 239, 0.65)', // Cyan hairline rim
-          boxShadow: '0 8px 24px rgba(18, 94, 39, 0.4), 0 2px 8px rgba(0, 174, 239, 0.3)',
-          '&:hover': {
-            background: 'linear-gradient(135deg, #23923D 0%, #156B2D 100%)',
-            borderColor: '#00AEEF',
-            boxShadow: '0 12px 28px rgba(18, 94, 39, 0.55), 0 4px 12px rgba(0, 174, 239, 0.45)',
-            transform: 'scale(1.05) translateY(-2px)',
-          },
-          transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-        }}
-      >
-        <MessageCircle size={24} />
-      </IconButton>
+const WhatsAppButton = () => {
+  const { siteData } = useSiteData();
+  const num = (siteData.branding?.whatsappNumber || '+917796196502').replace(/[^+\d]/g, '');
+  const msg = encodeURIComponent(siteData.branding?.whatsappMessage || 'Hello, I would like guidance on choosing a baby name');
+
+  return (
+    <Box
+      component={motion.div}
+      initial={{ scale: 0 }}
+      animate={{ scale: 1 }}
+      transition={{ delay: 1, type: 'spring', stiffness: 200 }}
+      sx={{ position: 'fixed', bottom: { xs: 16, sm: 24 }, right: { xs: 16, sm: 24 }, zIndex: 1300 }}
+    >
+      <Box title="Speak with a Baby Naming Specialist on WhatsApp">
+        <IconButton
+          href={`https://wa.me/${num}?text=${msg}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          sx={{
+            width: { xs: 48, sm: 56 },
+            height: { xs: 48, sm: 56 },
+            borderRadius: '2px', // Sharp architectural profile
+            background: 'linear-gradient(135deg, #1E7E34 0%, #125E27 100%)',
+            color: '#FFFFFF',
+            border: '1.5px solid rgba(0, 174, 239, 0.65)', // Cyan hairline rim
+            boxShadow: '0 8px 24px rgba(18, 94, 39, 0.4), 0 2px 8px rgba(0, 174, 239, 0.3)',
+            '&:hover': {
+              background: 'linear-gradient(135deg, #23923D 0%, #156B2D 100%)',
+              borderColor: '#00AEEF',
+              boxShadow: '0 12px 28px rgba(18, 94, 39, 0.55), 0 4px 12px rgba(0, 174, 239, 0.45)',
+              transform: 'scale(1.05) translateY(-2px)',
+            },
+            transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
+          <MessageCircle size={24} />
+        </IconButton>
+      </Box>
     </Box>
-  </Box>
-);
+  );
+};
 
 export default function AppLayout() {
   const { isDarkMode, toggleTheme } = useTheme();
@@ -393,6 +401,7 @@ export default function AppLayout() {
               <Route path="/blogs/:slug" element={<BlogPost />} />
               <Route path="/about" element={<AboutUs />} />
               <Route path="/terms" element={<TermsAndConditions />} />
+              <Route path="/admin" element={<AdminPanel />} />
               <Route path="/favorites" element={<Favorites />} />
             </Routes>
           </motion.div>

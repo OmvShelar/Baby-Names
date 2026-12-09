@@ -23,13 +23,15 @@ import {
   Check,
 } from '@mui/icons-material';
 import { FaWhatsapp, FaTwitter } from 'react-icons/fa';
-import { blogPosts } from '../data/blogsData';
+import { useSiteData } from '../contexts/SiteDataContext';
 import SEO from './SEO';
 import { FiligreeHeartIcon } from './icons/CustomIcons';
 
 export default function BlogPost() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { siteData } = useSiteData();
+  const blogPosts = siteData.blogPosts;
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const custom = theme.palette.custom;

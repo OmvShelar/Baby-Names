@@ -9,7 +9,8 @@ import {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import NameCard from './NameCard';
-import { namesDatabase, genderCategories } from '../data/data';
+import { useSiteData } from '../contexts/SiteDataContext';
+import { genderCategories } from '../data/data';
 import { useFavorites } from './ui/FavoritesProvider';
 import SEO from './SEO';
 import {
@@ -27,6 +28,8 @@ export default function ZodiacNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedZodiac, setSelectedZodiac] = useState('All');
   const [genderFilter, setGenderFilter] = useState('all');
+  const { siteData } = useSiteData();
+  const { namesDatabase } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -66,7 +69,7 @@ export default function ZodiacNames() {
       });
     });
     return names;
-  }, []);
+  }, [namesDatabase]);
 
   const filteredNames = useMemo(() => {
     let names = zodiacNames;

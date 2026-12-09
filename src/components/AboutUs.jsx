@@ -24,6 +24,7 @@ import {
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import SEO from './SEO';
+import { useSiteData } from '../contexts/SiteDataContext';
 import {
   BrandCrestIcon,
   VedicLotusIcon,
@@ -85,6 +86,21 @@ export default function AboutUs() {
   const isDark = theme.palette.mode === 'dark';
   const custom = theme.palette.custom;
   const navigate = useNavigate();
+  const { siteData } = useSiteData();
+  const about = siteData.about;
+  const footer = siteData.footer;
+
+  const pillarIcons = [
+    <VedicLotusIcon size={24} color="#0D9488" />,
+    <AstrologyCompassIcon size={24} color="#D97706" />,
+    <ModernSparkleIcon size={24} color="#00AEEF" />,
+  ];
+  const dynamicPillars = (about.pillars || PILLARS).map((p, idx) => ({
+    ...p,
+    icon: pillarIcons[idx % pillarIcons.length],
+  }));
+  const dynamicStats = about.stats || STATS;
+  const dynamicPromises = about.promises || PROMISES;
 
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', pb: { xs: 6, md: 10 } }}>
@@ -134,7 +150,7 @@ export default function AboutUs() {
                       fontSize: '0.72rem',
                     }}
                   >
-                    THE ATELIER STORY • EST. KOLHAPUR, INDIA
+                    {about.eyebrow}
                   </Typography>
                 </Box>
               </Box>
@@ -154,7 +170,7 @@ export default function AboutUs() {
                   fontFamily: '"Philosopher", "Marcellus", Georgia, serif',
                 }}
               >
-                Crafting Timeless Identities for{' '}
+                {about.headlinePrefix}{' '}
                 <Box
                   component="span"
                   sx={{
@@ -164,7 +180,7 @@ export default function AboutUs() {
                     WebkitTextFillColor: 'transparent',
                   }}
                 >
-                  Life&apos;s Greatest Blessings
+                  {about.headlineHighlight}
                 </Box>
               </Typography>
             </motion.div>
@@ -181,7 +197,7 @@ export default function AboutUs() {
                   lineHeight: 1.75,
                 }}
               >
-                PickBaby Name Atelier was founded with a singular devotion: to replace cluttered, unverified baby-name lists with a refined, culturally grounded sanctuary where expecting parents discover names rich in meaning, melody, and destiny.
+                {about.intro}
               </Typography>
             </motion.div>
           </motion.div>
@@ -191,7 +207,7 @@ export default function AboutUs() {
       {/* Sharp Stat Strip */}
       <Container maxWidth="lg" sx={{ mt: { xs: -3, md: -4 }, position: 'relative', zIndex: 2 }}>
         <Grid container spacing={2}>
-          {STATS.map((stat) => (
+          {dynamicStats.map((stat) => (
             <Grid item xs={6} md={3} key={stat.label}>
               <Paper
                 elevation={0}
@@ -263,7 +279,7 @@ export default function AboutUs() {
         </Box>
 
         <Grid container spacing={3}>
-          {PILLARS.map((pillar) => (
+          {dynamicPillars.map((pillar) => (
             <Grid item xs={12} md={4} key={pillar.num}>
               <Paper
                 elevation={0}
@@ -375,15 +391,15 @@ export default function AboutUs() {
                   mb: 2,
                 }}
               >
-                Why Discerning Parents Trust Our Atelier
+                {about.standardTitle}
               </Typography>
 
               <Typography variant="body1" sx={{ color: 'text.secondary', mb: 3, lineHeight: 1.75 }}>
-                Choosing a child&apos;s name is one of the first and most enduring gifts a parent bestows. We honor that milestone with calm, ad-light, deeply researched tools designed for couples and families.
+                {about.standardDesc}
               </Typography>
 
               <Grid container spacing={1.8}>
-                {PROMISES.map((item, idx) => (
+                {dynamicPromises.map((item, idx) => (
                   <Grid item xs={12} sm={6} key={idx}>
                     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2 }}>
                       <Box
@@ -451,10 +467,10 @@ export default function AboutUs() {
                     fontSize: { xs: '1.5rem', sm: '1.8rem' },
                   }}
                 >
-                  Personal Naming Guidance
+                  {about.conciergeTitle}
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.75, mb: 3 }}>
-                  Looking for a custom sibling pairing, Nakshatra-specific suggestion, or help refining your shortlist? Reach our naming desk directly.
+                  {about.conciergeDesc}
                 </Typography>
 
                 <Divider sx={{ borderColor: custom.borderLight, mb: 2.5 }} />
@@ -462,20 +478,20 @@ export default function AboutUs() {
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.6, mb: 3 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.4 }}>
                     <PhoneOutlined sx={{ fontSize: 18, color: '#008CA8' }} />
-                    <Typography variant="body2" component="a" href="tel:+917796196502" sx={{ color: 'text.primary', textDecoration: 'none', fontWeight: 600, '&:hover': { color: '#008CA8' } }}>
-                      (+91) 7796196502
+                    <Typography variant="body2" component="a" href={footer.phoneHref} sx={{ color: 'text.primary', textDecoration: 'none', fontWeight: 600, '&:hover': { color: '#008CA8' } }}>
+                      {footer.phone}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.4 }}>
                     <MailOutline sx={{ fontSize: 18, color: '#E91E8E' }} />
-                    <Typography variant="body2" component="a" href="mailto:pickbabyname@gmail.com" sx={{ color: 'text.primary', textDecoration: 'none', fontWeight: 600, '&:hover': { color: '#E91E8E' } }}>
-                      pickbabyname@gmail.com
+                    <Typography variant="body2" component="a" href={footer.emailHref} sx={{ color: 'text.primary', textDecoration: 'none', fontWeight: 600, '&:hover': { color: '#E91E8E' } }}>
+                      {footer.email}
                     </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.4 }}>
                     <LocationOnOutlined sx={{ fontSize: 18, color: '#D97706' }} />
                     <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                      Kolhapur, Maharashtra, India
+                      {footer.location}
                     </Typography>
                   </Box>
                 </Box>

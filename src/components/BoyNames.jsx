@@ -27,7 +27,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import NameCard from './NameCard';
-import { namesDatabase, genderCategories } from '../data/data';
+import { useSiteData } from '../contexts/SiteDataContext';
+import { genderCategories } from '../data/data';
 import { useFavorites } from './ui/FavoritesProvider';
 import SEO from './SEO';
 import {
@@ -49,6 +50,8 @@ const TABS = [
 export default function BoyNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
+  const { siteData } = useSiteData();
+  const { namesDatabase } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -86,7 +89,7 @@ export default function BoyNames() {
       });
     });
     return names;
-  }, []);
+  }, [namesDatabase]);
 
   const filteredNames = useMemo(() => {
     let names = allBoyNames;

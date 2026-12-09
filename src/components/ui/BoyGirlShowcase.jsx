@@ -21,6 +21,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { useFavorites } from './FavoritesProvider';
+import { useSiteData } from '../../contexts/SiteDataContext';
 import {
   CrownPrinceIcon,
   PrincessTiaraIcon,
@@ -61,14 +62,19 @@ export default function BoyGirlShowcase() {
   const [copiedName, setCopiedName] = useState(null);
   const [speakingName, setSpeakingName] = useState(null);
   const { toggleFavorite, isFavorite } = useFavorites();
+  const { siteData } = useSiteData();
+  const showcase = siteData.showcase;
+  const boySamples = showcase.boySamples?.length ? showcase.boySamples : BOY_NAMES_SAMPLE;
+  const girlSamples = showcase.girlSamples?.length ? showcase.girlSamples : GIRL_NAMES_SAMPLE;
+  const twinPairs = showcase.twinPairs?.length ? showcase.twinPairs : TWIN_PAIRS;
   const navigate = useNavigate();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const custom = theme.palette.custom;
 
-  const currentBoy = BOY_NAMES_SAMPLE[currentSampleIndex % BOY_NAMES_SAMPLE.length];
-  const currentGirl = GIRL_NAMES_SAMPLE[currentSampleIndex % GIRL_NAMES_SAMPLE.length];
-  const currentTwin = TWIN_PAIRS[currentSampleIndex % TWIN_PAIRS.length];
+  const currentBoy = boySamples[currentSampleIndex % boySamples.length];
+  const currentGirl = girlSamples[currentSampleIndex % girlSamples.length];
+  const currentTwin = twinPairs[currentSampleIndex % twinPairs.length];
 
   const handleFavorite = (name) => {
     toggleFavorite(name);
