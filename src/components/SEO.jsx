@@ -100,7 +100,7 @@ export default function SEO({
           url: siteUrl,
           logo: {
             '@type': 'ImageObject',
-            url: DEFAULT_IMAGE,
+            url: resolvedImage,
           },
         },
       ],
@@ -108,7 +108,7 @@ export default function SEO({
 
     const finalSchema = schema || defaultSchema;
     scriptTag.textContent = JSON.stringify(finalSchema);
-  }, [fullTitle, description, keywords, canonicalUrl, ogImage, ogType, schema]);
+  }, [fullTitle, resolvedDescription, resolvedKeywords, canonicalUrl, resolvedImage, siteUrl, ogType, schema]);
 
   return null;
 }
