@@ -121,7 +121,10 @@ export default function TermsAndConditions() {
         title="Terms & Conditions | PickBaby Name Atelier"
         description="Read the Terms & Conditions, privacy-first local storage policy, and cultural/astrological disclaimers for PickBaby Name Atelier."
         keywords="PickBaby Name terms and conditions, privacy policy, baby names legal terms"
-        canonical="https://sweetbabynames.com/terms"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Terms & Conditions', url: '/terms' },
+        ]}
       />
 
       {/* Editorial Legal Header */}

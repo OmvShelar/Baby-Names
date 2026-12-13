@@ -1,17 +1,13 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
+import { Box, CircularProgress } from '@mui/material';
 import AppLayout from './AppLayout';
 import { useTheme } from './contexts/ThemeContext';
 import { lightTheme, darkTheme } from './themes/theme';
-import Home from './components/Home';
-import BoyNames from './components/BoyNames';
-import GirlNames from './components/GirlNames';
-import IndianNames from './components/IndianNames';
-import ModernNames from './components/ModernNames';
-import ZodiacNames from './components/ZodiacNames';
-import Favorites from './components/Favorites';
+
+const AdminPanel = lazy(() => import('./components/AdminPanel'));
 
 function App() {
   const { isDarkMode } = useTheme();
@@ -20,9 +16,18 @@ function App() {
   return (
     <MuiThemeProvider theme={muiTheme}>
       <CssBaseline />
-      <Routes>
-        <Route path="/*" element={<AppLayout />} />
-      </Routes>
+      <Suspense
+        fallback={
+          <Box sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'background.default' }}>
+            <CircularProgress size={32} />
+          </Box>
+        }
+      >
+        <Routes>
+          <Route path="/admin/*" element={<AdminPanel />} />
+          <Route path="/*" element={<AppLayout />} />
+        </Routes>
+      </Suspense>
     </MuiThemeProvider>
   );
 }

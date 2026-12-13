@@ -29,7 +29,7 @@ export default function ZodiacNames() {
   const [selectedZodiac, setSelectedZodiac] = useState('All');
   const [genderFilter, setGenderFilter] = useState('all');
   const { siteData } = useSiteData();
-  const { namesDatabase } = siteData;
+  const { namesDatabase, genderCategories } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ export default function ZodiacNames() {
       });
     });
     return names;
-  }, [namesDatabase]);
+  }, [namesDatabase, genderCategories]);
 
   const filteredNames = useMemo(() => {
     let names = zodiacNames;
@@ -96,8 +96,11 @@ export default function ZodiacNames() {
       <SEO
         title="Zodiac & Rashi Baby Names 2026 | Astrological Nakshatra Syllables for Boys & Girls"
         description="Choose auspicious baby names based on Vedic Moon Signs (Rashi) and Nakshatras. Complete guide to lucky letters for Aries, Taurus, Gemini, and all 12 rashis."
-        keywords="zodiac baby names, rashi baby names, nakshatra baby names, astrology names 2026, lucky letter baby names"
-        canonical="https://sweetbabynames.com/zodiac-names"
+        keywords="zodiac baby names, rashi baby names, nakshatra baby names, astrology names 2026, lucky letter baby names, vedic astrology baby names"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Zodiac & Rashi Names', url: '/zodiac-names' },
+        ]}
       />
 
       {/* Header Banner */}
@@ -140,7 +143,7 @@ export default function ZodiacNames() {
                   </InputAdornment>
                 ),
               }}
-              sx={{ flex: 1, minWidth: 260, '& .MuiOutlinedInput-root': { bgcolor: custom.cardWhite } }}
+              sx={{ flex: 1, minWidth: { xs: '100%', sm: 260 }, '& .MuiOutlinedInput-root': { bgcolor: custom.cardWhite } }}
             />
             <Chip
               label={`${filteredNames.length} names found`}

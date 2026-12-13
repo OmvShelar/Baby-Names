@@ -7,6 +7,7 @@ const STORAGE_KEY = 'pickbaby_site_data_v1';
 export const DEFAULT_SITE_DATA = {
   admin: {
     passcode: '2026',
+    geminiApiKey: '',
   },
   branding: {
     brandPart1: 'Pick',

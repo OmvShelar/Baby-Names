@@ -10,23 +10,24 @@ export default function SEO({
   ogImage,
   ogType = 'website',
   schema,
+  breadcrumbs,
+  noIndex = false,
 }) {
   const location = useLocation();
   const { siteData } = useSiteData();
   const seo = siteData.seo;
 
+  const siteUrl = (seo.siteUrl || 'https://sweetbabynames.com').replace(/\/+$/, '');
   const resolvedDescription = description || seo.defaultDescription;
   const resolvedKeywords = keywords || seo.defaultKeywords;
-  const resolvedImage = ogImage || seo.defaultImage;
-  const siteUrl = seo.siteUrl || 'https://sweetbabynames.com';
+  const rawImage = ogImage || seo.defaultImage || `${siteUrl}/logo.png`;
+  const resolvedImage = rawImage.startsWith('http') ? rawImage : `${siteUrl}${rawImage.startsWith('/') ? '' : '/'}${rawImage}`;
   const fullTitle = title ? (title.includes('PickBaby') ? title : `${title} | PickBaby Name`) : seo.defaultTitle;
   const canonicalUrl = canonical || `${siteUrl}${location.pathname}`;
 
   useEffect(() => {
-    // 1. Page Title
     document.title = fullTitle;
 
-    // Helper for meta tags
     const setMeta = (attrName, attrValue, content) => {
       let element = document.querySelector(`meta[${attrName}="${attrValue}"]`);
       if (!element) {
@@ -37,28 +38,36 @@ export default function SEO({
       element.setAttribute('content', content);
     };
 
-    // 2. Standard Meta
+    // Standard Meta
     setMeta('name', 'description', resolvedDescription);
     setMeta('name', 'keywords', resolvedKeywords);
-    setMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
-    setMeta('name', 'author', 'PickBaby Name Team');
+    setMeta(
+      'name',
+      'robots',
+      noIndex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    );
+    setMeta('name', 'author', 'PickBaby Name Atelier');
 
-    // 3. Open Graph
+    // Open Graph
     setMeta('property', 'og:site_name', 'PickBaby Name');
     setMeta('property', 'og:title', fullTitle);
     setMeta('property', 'og:description', resolvedDescription);
     setMeta('property', 'og:url', canonicalUrl);
     setMeta('property', 'og:type', ogType);
     setMeta('property', 'og:image', resolvedImage);
+    setMeta('property', 'og:image:alt', fullTitle);
     setMeta('property', 'og:locale', 'en_US');
 
-    // 4. Twitter Cards
+    // Twitter Cards
     setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', fullTitle);
     setMeta('name', 'twitter:description', resolvedDescription);
     setMeta('name', 'twitter:image', resolvedImage);
+    setMeta('name', 'twitter:url', canonicalUrl);
 
-    // 5. Canonical Link
+    // Canonical Link
     let linkCanonical = document.querySelector('link[rel="canonical"]');
     if (!linkCanonical) {
       linkCanonical = document.createElement('link');
@@ -67,7 +76,7 @@ export default function SEO({
     }
     linkCanonical.setAttribute('href', canonicalUrl);
 
-    // 6. JSON-LD Schema
+    // JSON-LD Schema
     const scriptId = 'sweet-baby-names-schema';
     let scriptTag = document.getElementById(scriptId);
     if (!scriptTag) {
@@ -106,9 +115,34 @@ export default function SEO({
       ],
     };
 
-    const finalSchema = schema || defaultSchema;
+    const breadcrumbSchema =
+      breadcrumbs && breadcrumbs.length > 0
+        ? {
+            '@type': 'BreadcrumbList',
+            itemListElement: breadcrumbs.map((crumb, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: crumb.name,
+              item: crumb.url.startsWith('http') ? crumb.url : `${siteUrl}${crumb.url}`,
+            })),
+          }
+        : null;
+
+    const baseSchema = schema || defaultSchema;
+    let finalSchema = baseSchema;
+    if (breadcrumbSchema) {
+      if (baseSchema['@graph']) {
+        finalSchema = { ...baseSchema, '@graph': [...baseSchema['@graph'], breadcrumbSchema] };
+      } else {
+        finalSchema = {
+          '@context': 'https://schema.org',
+          '@graph': [baseSchema, breadcrumbSchema],
+        };
+      }
+    }
+
     scriptTag.textContent = JSON.stringify(finalSchema);
-  }, [fullTitle, resolvedDescription, resolvedKeywords, canonicalUrl, resolvedImage, siteUrl, ogType, schema]);
+  }, [fullTitle, resolvedDescription, resolvedKeywords, canonicalUrl, resolvedImage, siteUrl, ogType, schema, breadcrumbs, noIndex]);
 
   return null;
 }

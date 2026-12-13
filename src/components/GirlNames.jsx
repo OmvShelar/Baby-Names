@@ -49,7 +49,7 @@ export default function GirlNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
   const { siteData } = useSiteData();
-  const { namesDatabase } = siteData;
+  const { namesDatabase, genderCategories } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -87,7 +87,7 @@ export default function GirlNames() {
       });
     });
     return names;
-  }, [namesDatabase]);
+  }, [namesDatabase, genderCategories]);
 
   const filteredNames = useMemo(() => {
     let names = allGirlNames;
@@ -111,8 +111,11 @@ export default function GirlNames() {
       <SEO
         title="PickBaby Name | 28,000+ Baby Girl Names (2026) | Elegant & Vedic Girl Names"
         description="Explore 28,000+ elegant baby girl names with PickBaby Name. Timeless Sanskrit goddess names, sweet modern picks, astrology rashi syllables, and detailed meanings."
-        keywords="PickBaby Name, baby girl names, girl names 2026, sanskrit girl names, hindu girl names, modern girl names, goddess names for girl"
-        canonical="https://sweetbabynames.com/girl-names"
+        keywords="PickBaby Name, baby girl names, girl names 2026, sanskrit girl names, hindu girl names, modern girl names, goddess names for girl, indian girl names"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Girl Names', url: '/girl-names' },
+        ]}
       />
 
       {/* Header Banner */}
@@ -167,7 +170,7 @@ export default function GirlNames() {
               }}
               sx={{
                 flex: 1,
-                minWidth: 260,
+                minWidth: { xs: '100%', sm: 260 },
                 '& .MuiOutlinedInput-root': {
                   bgcolor: custom.cardWhite,
                   borderRadius: '2px',

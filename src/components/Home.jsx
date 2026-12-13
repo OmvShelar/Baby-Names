@@ -259,18 +259,19 @@ export default function Home() {
     }
   };
 
+  const siteUrl = (siteData.seo?.siteUrl || 'https://sweetbabynames.com').replace(/\/+$/, '');
   const homepageSchema = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': 'https://sweetbabynames.com/#website',
-        url: 'https://sweetbabynames.com/',
+        '@id': `${siteUrl}/#website`,
+        url: `${siteUrl}/`,
         name: 'PickBaby Name',
         description: 'Discover 50,000+ auspicious boy and girl baby names with meanings, origins, and zodiac signs.',
         potentialAction: {
           '@type': 'SearchAction',
-          target: 'https://sweetbabynames.com/boy-names?q={search_term_string}',
+          target: `${siteUrl}/boy-names?q={search_term_string}`,
           'query-input': 'required name=search_term_string',
         },
       },
@@ -297,7 +298,6 @@ export default function Home() {
         title="PickBaby Name (2026) | 50,000+ Unique Boy & Girl Names with Meanings, Zodiac & Origin"
         description="Find the perfect name for your little one. Explore 50,000+ auspicious, modern, Sanskrit, and astrological baby names for boys and girls with meanings, origins, and shortlist."
         keywords="PickBaby Name, baby names, boy names, girl names, indian baby names, modern baby names, sanskrit baby names, zodiac baby names, baby name meanings, twin names"
-        canonical="https://sweetbabynames.com/"
         schema={homepageSchema}
       />
 
@@ -1081,6 +1081,8 @@ export default function Home() {
                     component="img"
                     src={featuredBlog.featuredImage}
                     alt={featuredBlog.title}
+                    loading="lazy"
+                    decoding="async"
                     sx={{ width: '100%', height: { xs: 200, sm: 250 }, objectFit: 'cover' }}
                   />
                   <CardContent sx={{ p: { xs: 2.5, sm: 3.2 }, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
@@ -1130,6 +1132,8 @@ export default function Home() {
                       component="img"
                       src={post.featuredImage}
                       alt={post.title}
+                      loading="lazy"
+                      decoding="async"
                       sx={{ width: { xs: '100%', sm: 190 }, height: { xs: 160, sm: 'auto' }, objectFit: 'cover', flexShrink: 0 }}
                     />
                     <CardContent sx={{ p: 2.5, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flexGrow: 1 }}>

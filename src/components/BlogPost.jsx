@@ -69,15 +69,15 @@ export default function BlogPost() {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'Sweet Baby Names',
+      name: 'PickBaby Name',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://sweetbabynames.com/baby-logo.jpg',
+        url: siteData.seo?.defaultImage || 'https://sweetbabynames.com/logo.png',
       },
     },
     mainEntityOfPage: {
       '@type': 'WebPage',
-      '@id': `https://sweetbabynames.com/blogs/${post.slug}`,
+      '@id': `${(siteData.seo?.siteUrl || 'https://sweetbabynames.com').replace(/\/+$/, '')}/blogs/${post.slug}`,
     },
   };
 
@@ -87,10 +87,14 @@ export default function BlogPost() {
         title={post.title}
         description={post.metaDescription || post.excerpt}
         keywords={post.tags.join(', ')}
-        canonical={`https://sweetbabynames.com/blogs/${post.slug}`}
         ogImage={post.featuredImage}
         ogType="article"
         schema={articleSchema}
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Editorial Blogs', url: '/blogs' },
+          { name: post.title, url: `/blogs/${post.slug}` },
+        ]}
       />
 
       {/* Top Header / Breadcrumbs */}

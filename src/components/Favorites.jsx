@@ -107,7 +107,11 @@ export default function Favorites() {
       <SEO
         title={`My Baby Names Shortlist (${favorites.length} saved) | PickBaby Name`}
         description="View, organize, and share your personalized baby names shortlist with your partner."
-        canonical="https://sweetbabynames.com/favorites"
+        keywords="baby names shortlist, favorite baby names, saved baby names, PickBaby Name shortlist"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Shortlist', url: '/favorites' },
+        ]}
       />
 
       {/* Header Banner */}
@@ -207,7 +211,7 @@ export default function Favorites() {
       {/* Main Content */}
       <Container maxWidth="lg" sx={{ py: 5 }}>
         {favoriteItems.length === 0 ? (
-          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: '4px', bgcolor: custom.cardWhite, maxWidth: 600, mx: 'auto', border: `1px solid ${custom.borderLight}` }}>
+          <Paper sx={{ textAlign: 'center', py: 8, px: 3, borderRadius: '2px', bgcolor: custom.cardWhite, maxWidth: 600, mx: 'auto', border: `1px solid ${custom.borderLight}` }}>
             <Favorite sx={{ fontSize: 64, color: alpha('#E11D48', 0.2), mb: 2 }} />
             <Typography variant="h5" sx={{ fontFamily: '"Playfair Display", Georgia, serif', fontWeight: 700, mb: 1.5 }}>
               No favorites saved yet

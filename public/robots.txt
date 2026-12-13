@@ -1,7 +1,8 @@
-# Robots.txt for Sweet Baby Names
+# Robots.txt for PickBaby Name Atelier
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
 Disallow: /*?*sort=
 
 # Host and Sitemaps

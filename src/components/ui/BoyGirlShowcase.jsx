@@ -128,7 +128,7 @@ export default function BoyGirlShowcase() {
             >
               <ModernSparkleIcon size={14} color={custom.gold} />
               <Typography variant="caption" sx={{ fontFamily: '"Cinzel", Georgia, serif', fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', fontSize: '0.72rem' }}>
-                Curated Compendium • Royal Nomenclature
+                {showcase.eyebrow || 'Curated Compendium • Royal Nomenclature'}
               </Typography>
             </Box>
 
@@ -167,6 +167,10 @@ export default function BoyGirlShowcase() {
               elevation={0}
               sx={{
                 display: 'inline-flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: 0.5,
+                maxWidth: '100%',
                 p: 0.6,
                 borderRadius: '2px',
                 bgcolor: isDark ? '#111F2D' : '#F1F5F9',
@@ -178,7 +182,7 @@ export default function BoyGirlShowcase() {
                 onClick={() => { setActiveTab('boy'); setCurrentSampleIndex(0); }}
                 sx={{
                   borderRadius: '2px',
-                  px: { xs: 2.2, sm: 3.5 },
+                  px: { xs: 1.5, sm: 3.5 },
                   py: 1,
                   fontSize: '0.84rem',
                   letterSpacing: '0.04em',
@@ -197,7 +201,7 @@ export default function BoyGirlShowcase() {
                 onClick={() => { setActiveTab('girl'); setCurrentSampleIndex(0); }}
                 sx={{
                   borderRadius: '2px',
-                  px: { xs: 2.2, sm: 3.5 },
+                  px: { xs: 1.5, sm: 3.5 },
                   py: 1,
                   fontSize: '0.84rem',
                   letterSpacing: '0.04em',
@@ -216,7 +220,7 @@ export default function BoyGirlShowcase() {
                 onClick={() => { setActiveTab('twins'); setCurrentSampleIndex(0); }}
                 sx={{
                   borderRadius: '2px',
-                  px: { xs: 2.2, sm: 3.5 },
+                  px: { xs: 1.5, sm: 3.5 },
                   py: 1,
                   fontSize: '0.84rem',
                   letterSpacing: '0.04em',

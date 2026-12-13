@@ -29,7 +29,7 @@ export default function ModernNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
   const { siteData } = useSiteData();
-  const { namesDatabase } = siteData;
+  const { namesDatabase, genderCategories } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ export default function ModernNames() {
       });
     });
     return names;
-  }, [namesDatabase]);
+  }, [namesDatabase, genderCategories]);
 
   const filteredNames = useMemo(() => {
     let names = modernNames;
@@ -93,8 +93,11 @@ export default function ModernNames() {
       <SEO
         title="Modern Baby Names 2026 | Contemporary, Trendy & Short Names for Boys & Girls"
         description="Explore 10,000+ modern baby names for 2026. Stylish, sleek, globally admired 2-syllable names with uplifting meanings for boys and girls."
-        keywords="modern baby names, trendy baby names 2026, unique baby names, short baby names, cool baby names"
-        canonical="https://sweetbabynames.com/modern-names"
+        keywords="modern baby names, trendy baby names 2026, unique baby names, short baby names, cool baby names, contemporary baby names"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Modern & Global Names', url: '/modern-names' },
+        ]}
       />
 
       {/* Header Banner */}
@@ -137,7 +140,7 @@ export default function ModernNames() {
                   </InputAdornment>
                 ),
               }}
-              sx={{ flex: 1, minWidth: 260, '& .MuiOutlinedInput-root': { bgcolor: custom.cardWhite } }}
+              sx={{ flex: 1, minWidth: { xs: '100%', sm: 260 }, '& .MuiOutlinedInput-root': { bgcolor: custom.cardWhite } }}
             />
             <Chip
               label={`${filteredNames.length} names found`}

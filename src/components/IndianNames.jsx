@@ -29,7 +29,7 @@ export default function IndianNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
   const { siteData } = useSiteData();
-  const { namesDatabase } = siteData;
+  const { namesDatabase, genderCategories } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -69,7 +69,7 @@ export default function IndianNames() {
       });
     });
     return names;
-  }, [namesDatabase]);
+  }, [namesDatabase, genderCategories]);
 
   const filteredNames = useMemo(() => {
     let names = indianNames;
@@ -93,8 +93,11 @@ export default function IndianNames() {
       <SEO
         title="18,000+ Indian & Sanskrit Baby Names (2026) | Vedic, Hindu & Cultural Heritage Names with Meanings"
         description="Discover traditional and cultural Indian and Sanskrit baby names for boys and girls. Revered Vedic meanings, deity names, and Nakshatra connections."
-        keywords="indian baby names, sanskrit baby names, hindu baby names 2026, vedic baby names, traditional indian names"
-        canonical="https://sweetbabynames.com/indian-names"
+        keywords="indian baby names, sanskrit baby names, hindu baby names 2026, vedic baby names, traditional indian names, god and goddess baby names"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Indian Heritage Names', url: '/indian-names' },
+        ]}
       />
 
       {/* Header Banner */}
@@ -137,7 +140,7 @@ export default function IndianNames() {
                   </InputAdornment>
                 ),
               }}
-              sx={{ flex: 1, minWidth: 260, '& .MuiOutlinedInput-root': { bgcolor: custom.cardWhite } }}
+              sx={{ flex: 1, minWidth: { xs: '100%', sm: 260 }, '& .MuiOutlinedInput-root': { bgcolor: custom.cardWhite } }}
             />
             <Chip
               label={`${filteredNames.length} names found`}

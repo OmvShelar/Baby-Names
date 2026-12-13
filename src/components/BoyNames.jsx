@@ -51,7 +51,7 @@ export default function BoyNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
   const { siteData } = useSiteData();
-  const { namesDatabase } = siteData;
+  const { namesDatabase, genderCategories } = siteData;
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -89,7 +89,7 @@ export default function BoyNames() {
       });
     });
     return names;
-  }, [namesDatabase]);
+  }, [namesDatabase, genderCategories]);
 
   const filteredNames = useMemo(() => {
     let names = allBoyNames;
@@ -113,8 +113,11 @@ export default function BoyNames() {
       <SEO
         title="PickBaby Name | 25,000+ Baby Boy Names (2026) | Unique & Vedic Boy Names"
         description="Discover the perfect baby boy name with PickBaby Name. Strong, meaningful, Vedic, and contemporary boy names with meanings and zodiac insights."
-        keywords="PickBaby Name, baby boy names, boy names 2026, sanskrit boy names, modern boy names, hindu boy names, unique boy names"
-        canonical="https://sweetbabynames.com/boy-names"
+        keywords="PickBaby Name, baby boy names, boy names 2026, sanskrit boy names, modern boy names, hindu boy names, unique boy names, indian boy names"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Boy Names', url: '/boy-names' },
+        ]}
       />
 
       {/* Header Banner */}
@@ -169,7 +172,7 @@ export default function BoyNames() {
               }}
               sx={{
                 flex: 1,
-                minWidth: 260,
+                minWidth: { xs: '100%', sm: 260 },
                 '& .MuiOutlinedInput-root': {
                   bgcolor: custom.cardWhite,
                   borderRadius: '2px',

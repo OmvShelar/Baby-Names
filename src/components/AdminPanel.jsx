@@ -7,8 +7,6 @@ import {
   Paper,
   Button,
   TextField,
-  Tabs,
-  Tab,
   IconButton,
   Chip,
   Select,
@@ -22,8 +20,14 @@ import {
   Alert,
   Snackbar,
   Divider,
+  Drawer,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  useMediaQuery,
   alpha,
-  useTheme,
+  useTheme as useMuiTheme,
 } from '@mui/material';
 import {
   Add,
@@ -37,6 +41,10 @@ import {
   OpenInNew,
   Save,
   Search,
+  Menu as MenuIcon,
+  LightMode,
+  DarkMode,
+  ArrowBack,
   DashboardOutlined,
   SettingsOutlined,
   HomeOutlined,
@@ -47,9 +55,15 @@ import {
   ArticleOutlined,
   InfoOutlined,
   GavelOutlined,
+  AutoFixHigh,
+  Shuffle,
+  CloudUpload,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useSiteData } from '../contexts/SiteDataContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { generateAiBlogPost, pickAutoImageForTopic } from '../utils/aiBlogGenerator';
+import BrandLogo from './ui/BrandLogo';
 import SEO from './SEO';
 
 const ADMIN_TABS = [
@@ -65,9 +79,13 @@ const ADMIN_TABS = [
   { id: 'terms', label: 'Terms & Footer', icon: <GavelOutlined sx={{ fontSize: 17 }} /> },
 ];
 
+const SIDEBAR_WIDTH = 264;
+
 export default function AdminPanel() {
-  const theme = useTheme();
-  const custom = theme.palette.custom;
+  const muiTheme = useMuiTheme();
+  const { isDarkMode, toggleTheme } = useTheme();
+  const custom = muiTheme.palette.custom;
+  const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
   const navigate = useNavigate();
   const { siteData, updateSection, resetAllData, importAllData } = useSiteData();
 
@@ -75,6 +93,7 @@ export default function AdminPanel() {
   const [passInput, setPassInput] = useState('');
   const [passError, setPassError] = useState('');
   const [activeTab, setActiveTab] = useState('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
   const fileInputRef = useRef(null);
 
@@ -82,10 +101,23 @@ export default function AdminPanel() {
   const categoryKeys = useMemo(() => Object.keys(siteData.namesDatabase || {}), [siteData.namesDatabase]);
   const [selectedNameCat, setSelectedNameCat] = useState(categoryKeys[0] || 'Indian');
   const [nameSearch, setNameSearch] = useState('');
+  const [newCatName, setNewCatName] = useState('');
   const [nameDialog, setNameDialog] = useState({ open: false, index: -1, data: null });
 
-  // Blog state
+  // Blog & Blog Category state
   const [blogDialog, setBlogDialog] = useState({ open: false, index: -1, data: null });
+  const [newBlogCatLabel, setNewBlogCatLabel] = useState('');
+
+  // AI Blog Generator state
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiCategory, setAiCategory] = useState('guides');
+  const [aiTone, setAiTone] = useState('Editorial & Warm');
+  const [aiKeywords, setAiKeywords] = useState('');
+  const [aiImageMode, setAiImageMode] = useState('auto'); // 'auto' | 'custom'
+  const [aiCustomImage, setAiCustomImage] = useState('');
+  const [aiImageSeed, setAiImageSeed] = useState(0);
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const aiImageInputRef = useRef(null);
 
   const notify = (message, severity = 'success') => {
     setToast({ open: true, message, severity });
@@ -263,20 +295,88 @@ export default function AdminPanel() {
     notify('Blog post deleted.');
   };
 
+  const handleAiImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setAiCustomImage(ev.target.result);
+      setAiImageMode('custom');
+      notify('Custom blog cover image loaded.');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleGenerateAiBlog = async (autoPublish = false) => {
+    if (!aiTopic.trim()) {
+      notify('Please enter a blog topic first.', 'error');
+      return;
+    }
+    setAiGenerating(true);
+    try {
+      const post = await generateAiBlogPost({
+        topic: aiTopic,
+        category: aiCategory,
+        tone: aiTone,
+        keywords: aiKeywords,
+        imageMode: aiImageMode,
+        customImageUrl: aiCustomImage,
+        imageSeed: aiImageSeed,
+        geminiApiKey: siteData.admin?.geminiApiKey || '',
+      });
+      if (autoPublish) {
+        updateSection('blogPosts', (prev) => [post, ...(prev || [])]);
+        setAiTopic('');
+        setAiKeywords('');
+        notify(`AI Blog "${post.title}" generated & published live!`);
+      } else {
+        setBlogDialog({ open: true, index: -1, data: post });
+        notify('AI Blog draft ready! Review and click Save Post.');
+      }
+    } catch (err) {
+      notify('Failed to generate blog post.', 'error');
+    } finally {
+      setAiGenerating(false);
+    }
+  };
+
   if (!isUnlocked) {
     return (
       <Box
         className="atelier-grid-bg"
         sx={{
-          minHeight: '85vh',
+          minHeight: '100vh',
+          bgcolor: 'background.default',
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           px: 2,
           py: 6,
+          position: 'relative',
         }}
       >
-        <SEO title="Admin Panel | PickBaby Name Atelier" />
+        <SEO title="Admin Login | PickBaby Name Atelier" noIndex />
+
+        <Box sx={{ position: 'absolute', top: 20, right: 20, display: 'flex', gap: 1 }}>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<ArrowBack sx={{ fontSize: 15 }} />}
+            onClick={() => navigate('/')}
+            sx={{ borderRadius: '2px' }}
+          >
+            Public Site
+          </Button>
+          <IconButton
+            onClick={toggleTheme}
+            sx={{ borderRadius: '2px', border: `1px solid ${custom.borderLight}`, bgcolor: custom.cardWhite }}
+          >
+            {isDarkMode ? <LightMode sx={{ fontSize: 18 }} /> : <DarkMode sx={{ fontSize: 18 }} />}
+          </IconButton>
+        </Box>
+
         <Paper
           elevation={0}
           className="luxury-corner-tick luxury-gold-aura"
@@ -292,13 +392,16 @@ export default function AdminPanel() {
             borderTop: '3px solid #008CA8',
           }}
         >
+          <Box sx={{ mb: 2.5 }}>
+            <BrandLogo size="navbar" showSubtitle={false} />
+          </Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 2 }}>
             <Box sx={{ p: 1, borderRadius: '2px', bgcolor: alpha('#008CA8', 0.1), color: '#008CA8', display: 'flex' }}>
               <LockOutlined />
             </Box>
             <Box>
               <Typography variant="overline" sx={{ color: '#008CA8', fontWeight: 800, letterSpacing: '0.14em', display: 'block', lineHeight: 1.2 }}>
-                ATELIER CMS
+                STANDALONE ATELIER CMS
               </Typography>
               <Typography variant="h5" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700 }}>
                 Admin Control Center
@@ -334,92 +437,167 @@ export default function AdminPanel() {
     );
   }
 
-  return (
-    <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', pb: 8 }}>
-      <SEO title="Admin Control Center | PickBaby Name Atelier" />
+  const activeTabMeta = ADMIN_TABS.find((t) => t.id === activeTab) || ADMIN_TABS[0];
 
-      {/* Top Admin Header Bar */}
-      <Box
-        sx={{
-          bgcolor: custom.cardWhite,
-          borderBottom: `1px solid ${custom.borderLight}`,
-          py: { xs: 2.5, md: 3 },
-        }}
-      >
-        <Container maxWidth="xl">
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-            <Box>
-              <Typography variant="overline" sx={{ color: '#008CA8', fontWeight: 800, letterSpacing: '0.16em', display: 'block' }}>
-                DYNAMIC CONTENT MANAGEMENT SYSTEM
-              </Typography>
-              <Typography variant="h3" sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.6rem', sm: '2.1rem' } }}>
-                PickBaby Name Admin Panel
-              </Typography>
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<OpenInNew sx={{ fontSize: 16 }} />}
-                onClick={() => navigate('/')}
-                sx={{ borderRadius: '2px' }}
-              >
-                View Live Site
-              </Button>
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<Download sx={{ fontSize: 16 }} />}
-                onClick={handleExportJson}
-                sx={{ borderRadius: '2px' }}
-              >
-                Export JSON
-              </Button>
-              <Button
-                variant="outlined"
-                size="small"
-                color="secondary"
-                startIcon={<LockOpenOutlined sx={{ fontSize: 16 }} />}
-                onClick={handleLock}
-                sx={{ borderRadius: '2px', borderColor: '#E91E8E', color: '#E91E8E' }}
-              >
-                Lock
-              </Button>
-            </Box>
-          </Box>
-        </Container>
+  const sidebarContent = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: custom.cardWhite }}>
+      <Box sx={{ p: 2.5, borderBottom: `1px solid ${custom.borderLight}` }}>
+        <BrandLogo size="small" showSubtitle={false} onClick={() => navigate('/')} />
+        <Typography variant="caption" sx={{ display: 'block', mt: 0.8, color: '#008CA8', fontWeight: 800, letterSpacing: '0.14em' }}>
+          ADMINISTRATION PORTAL
+        </Typography>
       </Box>
 
-      {/* Main Responsive Tabs + Content */}
-      <Container maxWidth="xl" sx={{ mt: 3 }}>
-        <Paper
-          elevation={0}
+      <List sx={{ px: 1.5, py: 2, flexGrow: 1, overflowY: 'auto' }}>
+        {ADMIN_TABS.map((t) => {
+          const selected = activeTab === t.id;
+          return (
+            <ListItemButton
+              key={t.id}
+              selected={selected}
+              onClick={() => {
+                setActiveTab(t.id);
+                setMobileNavOpen(false);
+              }}
+              sx={{
+                mb: 0.6,
+                borderRadius: '2px',
+                py: 1,
+                px: 1.5,
+                borderLeft: selected ? '3px solid #008CA8' : '3px solid transparent',
+                bgcolor: selected ? alpha('#008CA8', 0.09) : 'transparent',
+                color: selected ? '#008CA8' : 'text.secondary',
+                '&:hover': { bgcolor: alpha('#008CA8', 0.06), color: '#008CA8' },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 32, color: 'inherit' }}>{t.icon}</ListItemIcon>
+              <ListItemText
+                primary={t.label}
+                primaryTypographyProps={{
+                  fontSize: '0.84rem',
+                  fontWeight: selected ? 700 : 500,
+                }}
+              />
+            </ListItemButton>
+          );
+        })}
+      </List>
+
+      <Box sx={{ p: 2, borderTop: `1px solid ${custom.borderLight}`, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <Button
+          fullWidth
+          size="small"
+          variant="outlined"
+          startIcon={<OpenInNew sx={{ fontSize: 15 }} />}
+          onClick={() => window.open('/', '_blank', 'noopener,noreferrer')}
+          sx={{ borderRadius: '2px', justifyContent: 'flex-start' }}
+        >
+          Open Live Website
+        </Button>
+        <Button
+          fullWidth
+          size="small"
+          variant="outlined"
+          color="secondary"
+          startIcon={<LockOpenOutlined sx={{ fontSize: 15 }} />}
+          onClick={handleLock}
+          sx={{ borderRadius: '2px', justifyContent: 'flex-start', borderColor: '#E91E8E', color: '#E91E8E' }}
+        >
+          Lock Admin Session
+        </Button>
+      </Box>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+      <SEO title="Admin Control Center | PickBaby Name Atelier" noIndex />
+
+      {/* Desktop Fixed Sidebar */}
+      {!isMobile && (
+        <Box
+          component="aside"
           sx={{
-            bgcolor: custom.cardWhite,
-            border: `1px solid ${custom.borderLight}`,
-            borderRadius: '2px',
-            mb: 3,
+            width: SIDEBAR_WIDTH,
+            flexShrink: 0,
+            borderRight: `1px solid ${custom.borderLight}`,
+            position: 'sticky',
+            top: 0,
+            height: '100vh',
           }}
         >
-          <Tabs
-            value={activeTab}
-            onChange={(_, v) => setActiveTab(v)}
-            variant="scrollable"
-            scrollButtons="auto"
-          >
-            {ADMIN_TABS.map((t) => (
-              <Tab
-                key={t.id}
-                value={t.id}
-                icon={t.icon}
-                iconPosition="start"
-                label={t.label}
-                sx={{ minHeight: 50, fontSize: '0.82rem' }}
-              />
-            ))}
-          </Tabs>
-        </Paper>
+          {sidebarContent}
+        </Box>
+      )}
+
+      {/* Mobile Navigation Drawer */}
+      <Drawer
+        anchor="left"
+        open={mobileNavOpen}
+        onClose={() => setMobileNavOpen(false)}
+        PaperProps={{ sx: { width: SIDEBAR_WIDTH, borderRight: `1px solid ${custom.borderLight}` } }}
+      >
+        {sidebarContent}
+      </Drawer>
+
+      {/* Main Standalone Workspace */}
+      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        {/* Slim Admin Top Bar */}
+        <Box
+          sx={{
+            height: 64,
+            px: { xs: 2, sm: 3.5 },
+            bgcolor: custom.cardWhite,
+            borderBottom: `1px solid ${custom.borderLight}`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            position: 'sticky',
+            top: 0,
+            zIndex: 100,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+            {isMobile && (
+              <IconButton
+                onClick={() => setMobileNavOpen(true)}
+                sx={{ borderRadius: '2px', border: `1px solid ${custom.borderLight}` }}
+              >
+                <MenuIcon sx={{ fontSize: 20 }} />
+              </IconButton>
+            )}
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="caption" sx={{ color: '#008CA8', fontWeight: 800, letterSpacing: '0.12em', display: { xs: 'none', sm: 'block' } }}>
+                PICKBABY ATELIER CMS
+              </Typography>
+              <Typography variant="h6" noWrap sx={{ fontFamily: '"Philosopher", Georgia, serif', fontWeight: 700, fontSize: { xs: '1.05rem', sm: '1.22rem' } }}>
+                {activeTabMeta.label}
+              </Typography>
+            </Box>
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<Download sx={{ fontSize: 15 }} />}
+              onClick={handleExportJson}
+              sx={{ borderRadius: '2px', display: { xs: 'none', sm: 'inline-flex' } }}
+            >
+              Export JSON
+            </Button>
+            <IconButton
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              sx={{ borderRadius: '2px', border: `1px solid ${custom.borderLight}` }}
+            >
+              {isDarkMode ? <LightMode sx={{ fontSize: 18 }} /> : <DarkMode sx={{ fontSize: 18 }} />}
+            </IconButton>
+          </Box>
+        </Box>
+
+        {/* Active Section Content */}
+        <Container maxWidth="xl" sx={{ py: { xs: 2.5, sm: 3.5 }, flexGrow: 1 }}>
 
         {/* 1. OVERVIEW & BACKUP */}
         {activeTab === 'overview' && (
@@ -547,15 +725,25 @@ export default function AdminPanel() {
                 <Divider sx={{ my: 3 }} />
 
                 <Typography variant="h6" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700, mb: 1.5 }}>
-                  Admin Security
+                  Admin Security &amp; AI Key
                 </Typography>
-                <TextField
-                  fullWidth
-                  label="Admin Panel Passcode"
-                  value={siteData.admin?.passcode || ''}
-                  onChange={(e) => updateSection('admin', (p) => ({ ...p, passcode: e.target.value }))}
-                  helperText="Used to unlock /admin"
-                />
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <TextField
+                    fullWidth
+                    label="Admin Panel Passcode"
+                    value={siteData.admin?.passcode || ''}
+                    onChange={(e) => updateSection('admin', (p) => ({ ...p, passcode: e.target.value }))}
+                    helperText="Used to unlock /admin"
+                  />
+                  <TextField
+                    fullWidth
+                    type="password"
+                    label="Optional Gemini API Key (for AI Blog Studio)"
+                    value={siteData.admin?.geminiApiKey || ''}
+                    onChange={(e) => updateSection('admin', (p) => ({ ...p, geminiApiKey: e.target.value }))}
+                    helperText="Leave blank to use the built-in PickBaby Editorial AI generator, or paste a Gemini key for live LLM generation."
+                  />
+                </Box>
               </Paper>
             </Grid>
 
@@ -1230,6 +1418,19 @@ export default function AdminPanel() {
         {activeTab === 'showcase' && (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             <Paper elevation={0} sx={{ p: 3, borderRadius: '2px', bgcolor: custom.cardWhite, border: `1px solid ${custom.borderLight}` }}>
+              <Typography variant="h6" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700, mb: 1.5 }}>
+                Showcase Section Header
+              </Typography>
+              <TextField
+                fullWidth
+                size="small"
+                label="Showcase Eyebrow Tag"
+                value={siteData.showcase.eyebrow || ''}
+                onChange={(e) => updateSection('showcase', (p) => ({ ...p, eyebrow: e.target.value }))}
+              />
+            </Paper>
+
+            <Paper elevation={0} sx={{ p: 3, borderRadius: '2px', bgcolor: custom.cardWhite, border: `1px solid ${custom.borderLight}` }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
                 <Typography variant="h5" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700 }}>
                   Twin Pairs Showcase
@@ -1504,7 +1705,72 @@ export default function AdminPanel() {
                     Add Name Entry
                   </Button>
                 </Grid>
+                <Grid item xs={12} sm={8} md={9}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    placeholder="Create a new name category (e.g. Royal, Vedic, Nature)..."
+                    value={newCatName}
+                    onChange={(e) => setNewCatName(e.target.value)}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={4} md={3}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    startIcon={<Add />}
+                    onClick={() => {
+                      const clean = newCatName.trim();
+                      if (!clean) return;
+                      if (siteData.namesDatabase?.[clean]) {
+                        notify('Category already exists.', 'error');
+                        return;
+                      }
+                      updateSection('namesDatabase', (p) => ({ ...p, [clean]: [] }));
+                      setSelectedNameCat(clean);
+                      setNewCatName('');
+                      notify(`Created category "${clean}".`);
+                    }}
+                  >
+                    New Category
+                  </Button>
+                </Grid>
               </Grid>
+
+              <Divider sx={{ my: 2 }} />
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                Assign &ldquo;{selectedNameCat}&rdquo; to Website Pages:
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                {['boy', 'girl', 'indian', 'modern', 'zodiac'].map((realmKey) => {
+                  const arr = siteData.genderCategories?.[realmKey] || [];
+                  const isAssigned = arr.some((c) => c.name === selectedNameCat);
+                  return (
+                    <Chip
+                      key={realmKey}
+                      label={`${realmKey.toUpperCase()} PAGE ${isAssigned ? '✓' : '+'}`}
+                      clickable
+                      onClick={() => {
+                        updateSection('genderCategories', (prev) => {
+                          const current = prev?.[realmKey] || [];
+                          const next = isAssigned
+                            ? current.filter((c) => c.name !== selectedNameCat)
+                            : [...current, { name: selectedNameCat }];
+                          return { ...prev, [realmKey]: next };
+                        });
+                        notify(`${isAssigned ? 'Removed' : 'Assigned'} "${selectedNameCat}" ${isAssigned ? 'from' : 'to'} ${realmKey} page.`);
+                      }}
+                      sx={{
+                        borderRadius: '2px',
+                        fontWeight: 700,
+                        bgcolor: isAssigned ? '#008CA8' : 'transparent',
+                        color: isAssigned ? '#FFFFFF' : 'text.secondary',
+                        border: `1px solid ${isAssigned ? '#008CA8' : custom.borderLight}`,
+                      }}
+                    />
+                  );
+                })}
+              </Box>
             </Paper>
 
             <Grid container spacing={2}>
@@ -1567,8 +1833,239 @@ export default function AdminPanel() {
 
         {/* 8. BLOGS & CATEGORIES */}
         {activeTab === 'blogs' && (
-          <Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2.5, flexWrap: 'wrap', gap: 1.5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            {/* AI Blog Studio */}
+            <Paper
+              elevation={0}
+              className="luxury-corner-tick"
+              sx={{
+                p: 3,
+                borderRadius: '2px',
+                bgcolor: custom.cardWhite,
+                border: `1px solid ${alpha('#008CA8', 0.35)}`,
+                borderTop: '3px solid #008CA8',
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <AutoFixHigh sx={{ color: '#008CA8' }} />
+                  <Typography variant="h5" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700 }}>
+                    AI Blog Generator Studio
+                  </Typography>
+                </Box>
+                <Chip
+                  label={siteData.admin?.geminiApiKey ? 'Gemini Live AI Active' : 'Built-in Editorial AI Active'}
+                  size="small"
+                  sx={{ borderRadius: '2px', bgcolor: alpha('#008CA8', 0.1), color: '#008CA8', fontWeight: 700 }}
+                />
+              </Box>
+
+              <Grid container spacing={2.5} alignItems="flex-start">
+                <Grid item xs={12} md={7}>
+                  <Grid container spacing={1.8}>
+                    <Grid item xs={12}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label="Blog Topic (e.g. 50 Auspicious Sanskrit Baby Boy Names for 2026)"
+                        value={aiTopic}
+                        onChange={(e) => setAiTopic(e.target.value)}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel>Target Category</InputLabel>
+                        <Select label="Target Category" value={aiCategory} onChange={(e) => setAiCategory(e.target.value)}>
+                          {(siteData.blogCategories || []).filter((c) => c.id !== 'all').map((c) => (
+                            <MenuItem key={c.id} value={c.id}>
+                              {c.label}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel>Editorial Tone</InputLabel>
+                        <Select label="Editorial Tone" value={aiTone} onChange={(e) => setAiTone(e.target.value)}>
+                          <MenuItem value="Editorial & Warm">Editorial &amp; Warm</MenuItem>
+                          <MenuItem value="Vedic & Spiritual">Vedic &amp; Spiritual</MenuItem>
+                          <MenuItem value="Modern & Minimalist">Modern &amp; Minimalist</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={12}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label="Optional Focus Keywords (comma separated)"
+                        placeholder="Sanskrit, Rohini Nakshatra, Modern Boy Names"
+                        value={aiKeywords}
+                        onChange={(e) => setAiKeywords(e.target.value)}
+                      />
+                    </Grid>
+
+                    {/* Image Mode Toggle: Auto vs Custom */}
+                    <Grid item xs={12}>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                        Cover Image Source
+                      </Typography>
+                      <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
+                        <Button
+                          size="small"
+                          variant={aiImageMode === 'auto' ? 'contained' : 'outlined'}
+                          onClick={() => setAiImageMode('auto')}
+                          sx={{ borderRadius: '2px' }}
+                        >
+                          Auto-Pick Image from Topic
+                        </Button>
+                        <Button
+                          size="small"
+                          variant={aiImageMode === 'custom' ? 'contained' : 'outlined'}
+                          onClick={() => setAiImageMode('custom')}
+                          sx={{ borderRadius: '2px' }}
+                        >
+                          Use My Own Image (Upload / URL)
+                        </Button>
+                      </Box>
+
+                      {aiImageMode === 'auto' ? (
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          startIcon={<Shuffle sx={{ fontSize: 16 }} />}
+                          onClick={() => setAiImageSeed((s) => s + 1)}
+                          sx={{ borderRadius: '2px' }}
+                        >
+                          Shuffle Auto Image
+                        </Button>
+                      ) : (
+                        <Box sx={{ display: 'flex', gap: 1, flexDirection: { xs: 'column', sm: 'row' } }}>
+                          <TextField
+                            fullWidth
+                            size="small"
+                            placeholder="Paste custom image URL or upload file..."
+                            value={aiCustomImage}
+                            onChange={(e) => setAiCustomImage(e.target.value)}
+                          />
+                          <Button
+                            variant="outlined"
+                            startIcon={<CloudUpload />}
+                            onClick={() => aiImageInputRef.current?.click()}
+                            sx={{ borderRadius: '2px', whiteSpace: 'nowrap' }}
+                          >
+                            Upload Image
+                          </Button>
+                          <input ref={aiImageInputRef} type="file" accept="image/*" hidden onChange={handleAiImageUpload} />
+                        </Box>
+                      )}
+                    </Grid>
+
+                    <Grid item xs={12}>
+                      <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', pt: 0.5 }}>
+                        <Button
+                          variant="contained"
+                          disabled={aiGenerating}
+                          startIcon={<AutoFixHigh />}
+                          onClick={() => handleGenerateAiBlog(false)}
+                          sx={{ borderRadius: '2px' }}
+                        >
+                          {aiGenerating ? 'Generating...' : 'Generate & Review in Editor'}
+                        </Button>
+                        <Button
+                          variant="outlined"
+                          disabled={aiGenerating}
+                          onClick={() => handleGenerateAiBlog(true)}
+                          sx={{ borderRadius: '2px', borderColor: '#E91E8E', color: '#E91E8E' }}
+                        >
+                          Generate &amp; Publish Directly
+                        </Button>
+                      </Box>
+                    </Grid>
+                  </Grid>
+                </Grid>
+
+                {/* Live Cover Image Preview */}
+                <Grid item xs={12} md={5}>
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                    Cover Image Preview
+                  </Typography>
+                  <Box
+                    sx={{
+                      border: `1px solid ${custom.borderLight}`,
+                      borderRadius: '2px',
+                      overflow: 'hidden',
+                      height: 210,
+                      bgcolor: alpha('#008CA8', 0.04),
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={
+                        aiImageMode === 'custom' && aiCustomImage.trim()
+                          ? aiCustomImage.trim()
+                          : pickAutoImageForTopic(aiTopic, aiCategory, aiImageSeed)
+                      }
+                      alt="Blog cover preview"
+                      sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  </Box>
+                </Grid>
+              </Grid>
+            </Paper>
+
+            {/* Blog Categories CRUD */}
+            <Paper elevation={0} sx={{ p: 3, borderRadius: '2px', bgcolor: custom.cardWhite, border: `1px solid ${custom.borderLight}` }}>
+              <Typography variant="h6" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700, mb: 1.5 }}>
+                Blog Categories
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
+                {(siteData.blogCategories || []).map((cat) => (
+                  <Chip
+                    key={cat.id}
+                    label={`${cat.label} (${cat.id})`}
+                    onDelete={
+                      cat.id === 'all'
+                        ? undefined
+                        : () => {
+                            updateSection('blogCategories', (p) => p.filter((c) => c.id !== cat.id));
+                            notify(`Removed category "${cat.label}".`);
+                          }
+                    }
+                    sx={{ borderRadius: '2px', fontWeight: 600 }}
+                  />
+                ))}
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1, maxWidth: 460, flexDirection: { xs: 'column', sm: 'row' } }}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  placeholder="New blog category label (e.g. Vedic Rituals)..."
+                  value={newBlogCatLabel}
+                  onChange={(e) => setNewBlogCatLabel(e.target.value)}
+                />
+                <Button
+                  variant="outlined"
+                  startIcon={<Add />}
+                  onClick={() => {
+                    const label = newBlogCatLabel.trim();
+                    if (!label) return;
+                    const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+                    if (!id || (siteData.blogCategories || []).some((c) => c.id === id)) {
+                      notify('Category already exists or invalid name.', 'error');
+                      return;
+                    }
+                    updateSection('blogCategories', (p) => [...(p || []), { id, label }]);
+                    setNewBlogCatLabel('');
+                    notify(`Added blog category "${label}".`);
+                  }}
+                >
+                  Add
+                </Button>
+              </Box>
+            </Paper>
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5 }}>
               <Typography variant="h5" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700 }}>
                 Editorial Blog Posts ({siteData.blogPosts?.length || 0})
               </Typography>
@@ -1958,6 +2455,7 @@ export default function AdminPanel() {
           </Grid>
         )}
       </Container>
+      </Box>
 
       {/* NAME ENTRY DIALOG */}
       <Dialog open={nameDialog.open} onClose={() => setNameDialog({ open: false, index: -1, data: null })} maxWidth="sm" fullWidth>

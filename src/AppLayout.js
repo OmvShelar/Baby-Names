@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import {
   AppBar, Toolbar, IconButton, Button, Box, Drawer, List, ListItem,
-  ListItemIcon, ListItemText, Container, useMediaQuery, Divider, Badge, Chip,
+  ListItemIcon, ListItemText, Container, useMediaQuery, Divider, Badge, Chip, CircularProgress,
 } from '@mui/material';
 import { useTheme as useMuiTheme, alpha } from '@mui/material/styles';
 import {
@@ -14,20 +14,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from './contexts/ThemeContext';
 import Footer from './components/Footer';
 import Home from './components/Home';
-import BoyNames from './components/BoyNames';
-import GirlNames from './components/GirlNames';
-import IndianNames from './components/IndianNames';
-import ModernNames from './components/ModernNames';
-import ZodiacNames from './components/ZodiacNames';
-import Favorites from './components/Favorites';
-import Blogs from './components/Blogs';
-import BlogPost from './components/BlogPost';
-import AboutUs from './components/AboutUs';
-import TermsAndConditions from './components/TermsAndConditions';
-import AdminPanel from './components/AdminPanel';
+import SEO from './components/SEO';
 import { useSiteData } from './contexts/SiteDataContext';
 import { useFavorites } from './components/ui/FavoritesProvider';
 import BrandLogo from './components/ui/BrandLogo';
+
+const BoyNames = lazy(() => import('./components/BoyNames'));
+const GirlNames = lazy(() => import('./components/GirlNames'));
+const IndianNames = lazy(() => import('./components/IndianNames'));
+const ModernNames = lazy(() => import('./components/ModernNames'));
+const ZodiacNames = lazy(() => import('./components/ZodiacNames'));
+const Favorites = lazy(() => import('./components/Favorites'));
+const Blogs = lazy(() => import('./components/Blogs'));
+const BlogPost = lazy(() => import('./components/BlogPost'));
+const AboutUs = lazy(() => import('./components/AboutUs'));
+const TermsAndConditions = lazy(() => import('./components/TermsAndConditions'));
 import {
   ManorHomeIcon,
   CrownPrinceIcon,
@@ -390,20 +391,49 @@ export default function AppLayout() {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22 }}
           >
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/boy-names" element={<BoyNames />} />
-              <Route path="/girl-names" element={<GirlNames />} />
-              <Route path="/indian-names" element={<IndianNames />} />
-              <Route path="/modern-names" element={<ModernNames />} />
-              <Route path="/zodiac-names" element={<ZodiacNames />} />
-              <Route path="/blogs" element={<Blogs />} />
-              <Route path="/blogs/:slug" element={<BlogPost />} />
-              <Route path="/about" element={<AboutUs />} />
-              <Route path="/terms" element={<TermsAndConditions />} />
-              <Route path="/admin" element={<AdminPanel />} />
-              <Route path="/favorites" element={<Favorites />} />
-            </Routes>
+            <Suspense
+              fallback={
+                <Box sx={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <CircularProgress size={30} />
+                </Box>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/boy-names" element={<BoyNames />} />
+                <Route path="/girl-names" element={<GirlNames />} />
+                <Route path="/indian-names" element={<IndianNames />} />
+                <Route path="/modern-names" element={<ModernNames />} />
+                <Route path="/zodiac-names" element={<ZodiacNames />} />
+                <Route path="/blogs" element={<Blogs />} />
+                <Route path="/blogs/:slug" element={<BlogPost />} />
+                <Route path="/about" element={<AboutUs />} />
+                <Route path="/terms" element={<TermsAndConditions />} />
+                <Route path="/favorites" element={<Favorites />} />
+                <Route
+                  path="*"
+                  element={
+                    <Container maxWidth="sm" sx={{ py: 12, textAlign: 'center' }}>
+                      <SEO title="Page Not Found | PickBaby Name" noIndex />
+                      <Box sx={{ p: 4, borderRadius: '2px', border: `1px solid ${custom.borderLight}`, bgcolor: custom.cardWhite }}>
+                        <Box sx={{ fontFamily: '"Philosopher", Georgia, serif', fontSize: '3.5rem', fontWeight: 700, color: '#008CA8', lineHeight: 1 }}>
+                          404
+                        </Box>
+                        <Box sx={{ fontFamily: '"Philosopher", Georgia, serif', fontSize: '1.5rem', fontWeight: 700, mt: 1, mb: 1.5 }}>
+                          Page Not Found
+                        </Box>
+                        <Box sx={{ color: 'text.secondary', mb: 3, fontSize: '0.95rem' }}>
+                          The page you are looking for has moved or does not exist.
+                        </Box>
+                        <Button variant="contained" onClick={() => navigate('/')} sx={{ borderRadius: '2px' }}>
+                          Return to Home
+                        </Button>
+                      </Box>
+                    </Container>
+                  }
+                />
+              </Routes>
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </Box>

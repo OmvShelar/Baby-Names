@@ -62,8 +62,11 @@ export default function Blogs() {
       <SEO
         title="Baby Naming Blog & Editorial Guides (2026)"
         description="Comprehensive articles, expert guides, and astrological insights to help parents choose modern, meaningful, and cultural baby names."
-        keywords="baby naming blog, 2026 baby names trends, rashi letters guide, sanskrit baby names meanings, twin baby names"
-        canonical="https://sweetbabynames.com/blogs"
+        keywords="baby naming blog, 2026 baby names trends, rashi letters guide, sanskrit baby names meanings, twin baby names, baby naming tips"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'Editorial Blogs', url: '/blogs' },
+        ]}
       />
 
       {/* Header Banner */}

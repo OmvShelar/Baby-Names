@@ -108,7 +108,10 @@ export default function AboutUs() {
         title="About Us | PickBaby Name Atelier — Our Heritage & Naming Philosophy"
         description="Learn about PickBaby Name Atelier: our mission to unite Vedic Sanskrit heritage, Jyotish Rashi wisdom, and contemporary global elegance for expecting parents."
         keywords="About PickBaby Name, baby naming atelier, sanskrit baby names research, vedic naming philosophy"
-        canonical="https://sweetbabynames.com/about"
+        breadcrumbs={[
+          { name: 'Home', url: '/' },
+          { name: 'About Us', url: '/about' },
+        ]}
       />
 
       {/* Editorial Hero Header */}
