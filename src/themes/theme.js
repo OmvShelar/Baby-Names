@@ -67,8 +67,8 @@ const sharedPalette = {
   heroGradientEnd: '#FFF5F9',
   sectionAlt: '#F1F5F9',
   searchBorder: '#CBD5E1',
-  cardShadow: '0 2px 12px rgba(15, 23, 42, 0.04)',
-  cardHoverShadow: '0 14px 32px -8px rgba(0, 140, 168, 0.14), 0 4px 12px rgba(233, 30, 142, 0.06)',
+  cardShadow: '0 4px 20px rgba(11, 19, 30, 0.045)',
+  cardHoverShadow: '0 18px 40px -10px rgba(0, 140, 168, 0.16), 0 6px 16px rgba(233, 30, 142, 0.08)',
 };
 
 const baseThemeOptions = {
