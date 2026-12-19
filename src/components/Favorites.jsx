@@ -21,7 +21,7 @@ import {
 import { FaWhatsapp } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useFavorites } from './ui/FavoritesProvider';
-import { namesDatabase } from '../data/data';
+import { useSiteData } from '../contexts/SiteDataContext';
 import NameCard from './NameCard';
 import SEO from './SEO';
 import {
@@ -32,6 +32,8 @@ import {
 
 export default function Favorites() {
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
+  const { siteData } = useSiteData();
+  const namesDatabase = siteData.namesDatabase || {};
   const [selectedGender, setSelectedGender] = useState('all');
   const [copied, setCopied] = useState(false);
   const navigate = useNavigate();

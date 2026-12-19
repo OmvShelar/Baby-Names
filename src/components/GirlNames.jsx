@@ -26,7 +26,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import NameCard from './NameCard';
 import { useSiteData } from '../contexts/SiteDataContext';
-import { genderCategories } from '../data/data';
 import { useFavorites } from './ui/FavoritesProvider';
 import SEO from './SEO';
 import {
@@ -36,20 +35,31 @@ import {
   ModernSparkleIcon,
 } from './icons/CustomIcons';
 
-const TABS = [
-  { label: 'All', value: 'all', icon: <FilterList sx={{ fontSize: 16 }} /> },
-  ...genderCategories.girl.map((cat) => ({
-    label: cat.name,
-    value: cat.name,
-    icon: cat.name === 'Indian' ? <VedicLotusIcon size={15} color="currentColor" /> : cat.name === 'Goddess' ? <PrincessTiaraIcon size={15} color="currentColor" /> : cat.name === 'Zodiac' ? <AstrologyCompassIcon size={15} color="currentColor" /> : <ModernSparkleIcon size={15} color="currentColor" />,
-  })),
-];
-
 export default function GirlNames() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('all');
   const { siteData } = useSiteData();
   const { namesDatabase, genderCategories } = siteData;
+  const TABS = useMemo(
+    () => [
+      { label: 'All', value: 'all', icon: <FilterList sx={{ fontSize: 16 }} /> },
+      ...(genderCategories?.girl || []).map((cat) => ({
+        label: cat.name,
+        value: cat.name,
+        icon:
+          cat.name === 'Indian' ? (
+            <VedicLotusIcon size={15} color="currentColor" />
+          ) : cat.name === 'Goddess' ? (
+            <PrincessTiaraIcon size={15} color="currentColor" />
+          ) : cat.name === 'Zodiac' ? (
+            <AstrologyCompassIcon size={15} color="currentColor" />
+          ) : (
+            <ModernSparkleIcon size={15} color="currentColor" />
+          ),
+      })),
+    ],
+    [genderCategories]
+  );
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();

@@ -28,6 +28,9 @@ import {
   useMediaQuery,
   alpha,
   useTheme as useMuiTheme,
+  FormControlLabel,
+  Checkbox,
+  CircularProgress,
 } from '@mui/material';
 import {
   Add,
@@ -58,11 +61,26 @@ import {
   AutoFixHigh,
   Shuffle,
   CloudUpload,
+  Image as ImageIcon,
+  VpnKey,
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useSiteData } from '../contexts/SiteDataContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { generateAiBlogPost, pickAutoImageForTopic } from '../utils/aiBlogGenerator';
+import {
+  generateAiBlogWithMeta,
+  generateAiImageForHeading,
+  pickAutoImageForTopic,
+  slugify,
+} from '../utils/aiBlogGenerator';
+import {
+  unlockAdminApi,
+  setAdminToken,
+  clearAdminToken,
+  getAdminToken,
+  generateAiBlogApi,
+  generateAiImageApi,
+} from '../utils/apiClient';
 import BrandLogo from './ui/BrandLogo';
 import SEO from './SEO';
 
@@ -87,7 +105,7 @@ export default function AdminPanel() {
   const custom = muiTheme.palette.custom;
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
   const navigate = useNavigate();
-  const { siteData, updateSection, resetAllData, importAllData } = useSiteData();
+  const { siteData, updateSection, resetAllData, importAllData, backendStatus } = useSiteData();
 
   const [isUnlocked, setIsUnlocked] = useState(() => sessionStorage.getItem('pickbaby_admin_unlocked') === '1');
   const [passInput, setPassInput] = useState('');
@@ -110,21 +128,44 @@ export default function AdminPanel() {
 
   // AI Blog Generator state
   const [aiTopic, setAiTopic] = useState('');
+  const [aiKeepExactHeading, setAiKeepExactHeading] = useState(true);
   const [aiCategory, setAiCategory] = useState('guides');
   const [aiTone, setAiTone] = useState('Editorial & Warm');
   const [aiKeywords, setAiKeywords] = useState('');
-  const [aiImageMode, setAiImageMode] = useState('auto'); // 'auto' | 'custom'
+  const [aiImageMode, setAiImageMode] = useState('auto'); // 'ai' | 'auto' | 'custom'
   const [aiCustomImage, setAiCustomImage] = useState('');
+  const [aiPreviewImage, setAiPreviewImage] = useState('');
+  const [aiIncludeInlineImage, setAiIncludeInlineImage] = useState(false);
   const [aiImageSeed, setAiImageSeed] = useState(0);
   const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiImageGenerating, setAiImageGenerating] = useState(false);
+  const [aiDialogGenerating, setAiDialogGenerating] = useState(false);
+  const [showAiKeysInline, setShowAiKeysInline] = useState(false);
   const aiImageInputRef = useRef(null);
 
   const notify = (message, severity = 'success') => {
     setToast({ open: true, message, severity });
   };
 
-  const handleUnlock = (e) => {
+  const handleUnlock = async (e) => {
     e.preventDefault();
+    if (backendStatus?.online) {
+      try {
+        const res = await unlockAdminApi(passInput);
+        if (res?.token) {
+          setAdminToken(res.token);
+        }
+        sessionStorage.setItem('pickbaby_admin_unlocked', '1');
+        setIsUnlocked(true);
+        setPassError('');
+        setPassInput('');
+        return;
+      } catch (err) {
+        setPassError(err.message || 'Invalid passcode. Default passcode is 2026.');
+        return;
+      }
+    }
+
     const expected = siteData.admin?.passcode || '2026';
     if (passInput === expected) {
       sessionStorage.setItem('pickbaby_admin_unlocked', '1');
@@ -138,6 +179,7 @@ export default function AdminPanel() {
 
   const handleLock = () => {
     sessionStorage.removeItem('pickbaby_admin_unlocked');
+    clearAdminToken();
     setIsUnlocked(false);
   };
 
@@ -308,36 +350,193 @@ export default function AdminPanel() {
     e.target.value = '';
   };
 
+  const handleGenerateCoverImageOnly = async () => {
+    if (!aiTopic.trim()) {
+      notify('Please enter a blog heading first.', 'error');
+      return;
+    }
+    const openaiKey = siteData.admin?.openaiApiKey?.trim();
+    const hasServerKey = Boolean(openaiKey || siteData.admin?.hasOpenaiKey);
+    if (!hasServerKey) {
+      notify('Add your OpenAI (GPT) API key in AI Keys to generate DALL-E 3 images.', 'error');
+      setShowAiKeysInline(true);
+      return;
+    }
+    setAiImageGenerating(true);
+    try {
+      let url = '';
+      if (backendStatus?.online && getAdminToken()) {
+        const res = await generateAiImageApi({
+          heading: aiTopic,
+          tone: aiTone,
+          openaiApiKey: openaiKey || undefined,
+        });
+        url = res.imageUrl;
+      } else {
+        url = await generateAiImageForHeading({
+          heading: aiTopic,
+          tone: aiTone,
+          openaiApiKey: openaiKey,
+        });
+      }
+      setAiPreviewImage(url);
+      setAiImageMode('ai');
+      notify('AI cover image generated for your heading!');
+    } catch (err) {
+      notify(`AI image generation failed: ${err.message}`, 'error');
+    } finally {
+      setAiImageGenerating(false);
+    }
+  };
+
   const handleGenerateAiBlog = async (autoPublish = false) => {
     if (!aiTopic.trim()) {
-      notify('Please enter a blog topic first.', 'error');
+      notify('Please enter a blog heading first.', 'error');
       return;
     }
     setAiGenerating(true);
     try {
-      const post = await generateAiBlogPost({
+      const effectiveImageMode =
+        aiImageMode === 'ai' && aiPreviewImage ? 'custom' : aiImageMode;
+      const effectiveCustomUrl =
+        aiImageMode === 'custom'
+          ? aiCustomImage
+          : aiImageMode === 'ai' && aiPreviewImage
+          ? aiPreviewImage
+          : '';
+
+      const payload = {
         topic: aiTopic,
+        keepExactHeading: aiKeepExactHeading,
         category: aiCategory,
         tone: aiTone,
         keywords: aiKeywords,
-        imageMode: aiImageMode,
-        customImageUrl: aiCustomImage,
+        imageMode: effectiveImageMode,
+        customImageUrl: effectiveCustomUrl,
         imageSeed: aiImageSeed,
+        aiProvider: siteData.admin?.aiProvider || 'auto',
+        openaiApiKey: siteData.admin?.openaiApiKey || '',
+        openaiModel: siteData.admin?.openaiModel || 'gpt-4o-mini',
         geminiApiKey: siteData.admin?.geminiApiKey || '',
-      });
+        includeInlineImage: aiIncludeInlineImage,
+      };
+
+      const { post, meta } =
+        backendStatus?.online && getAdminToken()
+          ? await generateAiBlogApi(payload)
+          : await generateAiBlogWithMeta(payload);
+
+      if (meta.imageProviderUsed === 'OpenAI DALL-E 3') {
+        setAiPreviewImage(post.featuredImage);
+      }
+
       if (autoPublish) {
         updateSection('blogPosts', (prev) => [post, ...(prev || [])]);
         setAiTopic('');
         setAiKeywords('');
-        notify(`AI Blog "${post.title}" generated & published live!`);
+        setAiPreviewImage('');
+        notify(
+          meta.warnings.length
+            ? `Published "${post.title}" (${meta.warnings[0]})`
+            : `Published "${post.title}" via ${meta.textProviderUsed}!`,
+          meta.warnings.length ? 'warning' : 'success'
+        );
       } else {
         setBlogDialog({ open: true, index: -1, data: post });
-        notify('AI Blog draft ready! Review and click Save Post.');
+        notify(
+          meta.warnings.length
+            ? `Draft ready (${meta.warnings[0]})`
+            : `Draft ready via ${meta.textProviderUsed}! Review and click Save Post.`,
+          meta.warnings.length ? 'warning' : 'success'
+        );
       }
     } catch (err) {
-      notify('Failed to generate blog post.', 'error');
+      notify(`Failed to generate blog post: ${err.message}`, 'error');
     } finally {
       setAiGenerating(false);
+    }
+  };
+
+  const handleRegenerateDialogFromHeading = async (mode = 'both') => {
+    const current = blogDialog.data;
+    if (!current?.title?.trim()) {
+      notify('Please enter a blog heading/title first.', 'error');
+      return;
+    }
+    const openaiKey = siteData.admin?.openaiApiKey?.trim() || '';
+    const hasOpenai = Boolean(openaiKey || siteData.admin?.hasOpenaiKey);
+    const useBackend = Boolean(backendStatus?.online && getAdminToken());
+    setAiDialogGenerating(true);
+    try {
+      if (mode === 'image') {
+        let newImg = '';
+        if (hasOpenai) {
+          if (useBackend) {
+            const res = await generateAiImageApi({
+              heading: current.title,
+              tone: aiTone,
+              openaiApiKey: openaiKey || undefined,
+            });
+            newImg = res.imageUrl;
+          } else {
+            newImg = await generateAiImageForHeading({
+              heading: current.title,
+              tone: aiTone,
+              openaiApiKey: openaiKey,
+            });
+          }
+        } else {
+          newImg = pickAutoImageForTopic(current.title, current.category || 'guides', Date.now());
+        }
+        setBlogDialog((d) => ({
+          ...d,
+          data: { ...d.data, featuredImage: newImg },
+        }));
+        notify(
+          hasOpenai
+            ? 'New AI cover image generated for updated heading!'
+            : 'Updated cover image from curated topic pool (add OpenAI key for DALL-E 3).'
+        );
+      } else {
+        const payload = {
+          topic: current.title,
+          keepExactHeading: true,
+          category: current.category || 'guides',
+          tone: aiTone,
+          keywords: (current.tags || []).join(', '),
+          imageMode: mode === 'both' ? (hasOpenai ? 'ai' : 'auto') : 'custom',
+          customImageUrl: mode === 'content' ? current.featuredImage : '',
+          imageSeed: Date.now(),
+          aiProvider: siteData.admin?.aiProvider || 'auto',
+          openaiApiKey: openaiKey,
+          openaiModel: siteData.admin?.openaiModel || 'gpt-4o-mini',
+          geminiApiKey: siteData.admin?.geminiApiKey || '',
+        };
+        const { post, meta } = useBackend
+          ? await generateAiBlogApi(payload)
+          : await generateAiBlogWithMeta(payload);
+        setBlogDialog((d) => ({
+          ...d,
+          data: {
+            ...d.data,
+            ...post,
+            id: d.data.id || post.id,
+            slug: slugify(current.title),
+            publishedAt: d.data.publishedAt || post.publishedAt,
+            featuredImage: mode === 'content' ? d.data.featuredImage : post.featuredImage,
+          },
+        }));
+        notify(
+          meta.warnings.length
+            ? `Regenerated (${meta.warnings[0]})`
+            : `Regenerated ${mode === 'both' ? 'blog & image' : 'blog content'} via ${meta.textProviderUsed}!`,
+          meta.warnings.length ? 'warning' : 'success'
+        );
+      }
+    } catch (err) {
+      notify(`Regeneration failed: ${err.message}`, 'error');
+    } finally {
+      setAiDialogGenerating(false);
     }
   };
 
@@ -484,6 +683,31 @@ export default function AdminPanel() {
       </List>
 
       <Box sx={{ p: 2, borderTop: `1px solid ${custom.borderLight}`, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <Chip
+          size="small"
+          label={
+            backendStatus?.dbConnected
+              ? 'MongoDB Atlas Connected'
+              : backendStatus?.online
+              ? 'Server Online (Local Fallback)'
+              : 'Offline (Browser Storage)'
+          }
+          sx={{
+            borderRadius: '2px',
+            fontWeight: 700,
+            fontSize: '0.7rem',
+            bgcolor: backendStatus?.dbConnected
+              ? alpha('#16A34A', 0.12)
+              : backendStatus?.online
+              ? alpha('#D97706', 0.12)
+              : alpha('#64748B', 0.12),
+            color: backendStatus?.dbConnected
+              ? '#15803D'
+              : backendStatus?.online
+              ? '#B45309'
+              : 'text.secondary',
+          }}
+        />
         <Button
           fullWidth
           size="small"
@@ -725,7 +949,7 @@ export default function AdminPanel() {
                 <Divider sx={{ my: 3 }} />
 
                 <Typography variant="h6" sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700, mb: 1.5 }}>
-                  Admin Security &amp; AI Key
+                  Admin Security &amp; AI Keys (GPT / Gemini)
                 </Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <TextField
@@ -735,13 +959,46 @@ export default function AdminPanel() {
                     onChange={(e) => updateSection('admin', (p) => ({ ...p, passcode: e.target.value }))}
                     helperText="Used to unlock /admin"
                   />
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Preferred AI Provider</InputLabel>
+                    <Select
+                      label="Preferred AI Provider"
+                      value={siteData.admin?.aiProvider || 'auto'}
+                      onChange={(e) => updateSection('admin', (p) => ({ ...p, aiProvider: e.target.value }))}
+                    >
+                      <MenuItem value="auto">Auto (Uses OpenAI if set, else Gemini, else Built-in)</MenuItem>
+                      <MenuItem value="openai">OpenAI (GPT + DALL-E 3 Images)</MenuItem>
+                      <MenuItem value="gemini">Google Gemini</MenuItem>
+                      <MenuItem value="local">Built-in Editorial AI (Offline)</MenuItem>
+                    </Select>
+                  </FormControl>
                   <TextField
                     fullWidth
                     type="password"
-                    label="Optional Gemini API Key (for AI Blog Studio)"
+                    label="OpenAI API Key (GPT + DALL-E 3 Image Generation)"
+                    placeholder="sk-..."
+                    value={siteData.admin?.openaiApiKey || ''}
+                    onChange={(e) => updateSection('admin', (p) => ({ ...p, openaiApiKey: e.target.value }))}
+                    helperText="Powers GPT blog writing AND bespoke DALL-E 3 cover/inline images from your heading."
+                  />
+                  <FormControl fullWidth size="small">
+                    <InputLabel>OpenAI Text Model</InputLabel>
+                    <Select
+                      label="OpenAI Text Model"
+                      value={siteData.admin?.openaiModel || 'gpt-4o-mini'}
+                      onChange={(e) => updateSection('admin', (p) => ({ ...p, openaiModel: e.target.value }))}
+                    >
+                      <MenuItem value="gpt-4o-mini">gpt-4o-mini (Fast &amp; Cost-Effective)</MenuItem>
+                      <MenuItem value="gpt-4o">gpt-4o (Highest Editorial Quality)</MenuItem>
+                    </Select>
+                  </FormControl>
+                  <TextField
+                    fullWidth
+                    type="password"
+                    label="Optional Google Gemini API Key"
                     value={siteData.admin?.geminiApiKey || ''}
                     onChange={(e) => updateSection('admin', (p) => ({ ...p, geminiApiKey: e.target.value }))}
-                    helperText="Leave blank to use the built-in PickBaby Editorial AI generator, or paste a Gemini key for live LLM generation."
+                    helperText="Optional alternative LLM for blog text generation."
                   />
                 </Box>
               </Paper>
@@ -1853,12 +2110,82 @@ export default function AdminPanel() {
                     AI Blog Generator Studio
                   </Typography>
                 </Box>
-                <Chip
-                  label={siteData.admin?.geminiApiKey ? 'Gemini Live AI Active' : 'Built-in Editorial AI Active'}
-                  size="small"
-                  sx={{ borderRadius: '2px', bgcolor: alpha('#008CA8', 0.1), color: '#008CA8', fontWeight: 700 }}
-                />
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                  <Chip
+                    label={
+                      siteData.admin?.openaiApiKey || siteData.admin?.hasOpenaiKey
+                        ? `OpenAI (${siteData.admin?.openaiModel || 'gpt-4o-mini'}) + DALL-E 3 Ready`
+                        : siteData.admin?.geminiApiKey || siteData.admin?.hasGeminiKey
+                        ? 'Gemini Live AI Active'
+                        : 'Built-in Editorial AI Active'
+                    }
+                    size="small"
+                    sx={{ borderRadius: '2px', bgcolor: alpha('#008CA8', 0.1), color: '#008CA8', fontWeight: 700 }}
+                  />
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<VpnKey sx={{ fontSize: 15 }} />}
+                    onClick={() => setShowAiKeysInline((s) => !s)}
+                    sx={{ borderRadius: '2px', fontSize: '0.75rem' }}
+                  >
+                    {showAiKeysInline ? 'Hide AI Keys' : 'Configure GPT / Gemini Keys'}
+                  </Button>
+                </Box>
               </Box>
+
+              {showAiKeysInline && (
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 2,
+                    mb: 2.5,
+                    borderRadius: '2px',
+                    bgcolor: alpha('#008CA8', 0.04),
+                    border: `1px dashed ${alpha('#008CA8', 0.35)}`,
+                  }}
+                >
+                  <Grid container spacing={1.5} alignItems="center">
+                    <Grid item xs={12} sm={4}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel>AI Provider</InputLabel>
+                        <Select
+                          label="AI Provider"
+                          value={siteData.admin?.aiProvider || 'auto'}
+                          onChange={(e) => updateSection('admin', (p) => ({ ...p, aiProvider: e.target.value }))}
+                        >
+                          <MenuItem value="auto">Auto (OpenAI → Gemini → Built-in)</MenuItem>
+                          <MenuItem value="openai">OpenAI (GPT + DALL-E 3)</MenuItem>
+                          <MenuItem value="gemini">Google Gemini</MenuItem>
+                          <MenuItem value="local">Built-in Editorial AI</MenuItem>
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        type="password"
+                        label="OpenAI (GPT) API Key"
+                        placeholder="sk-..."
+                        value={siteData.admin?.openaiApiKey || ''}
+                        onChange={(e) => updateSection('admin', (p) => ({ ...p, openaiApiKey: e.target.value }))}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={4}>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        type="password"
+                        label="Google Gemini API Key"
+                        placeholder="AIza..."
+                        value={siteData.admin?.geminiApiKey || ''}
+                        onChange={(e) => updateSection('admin', (p) => ({ ...p, geminiApiKey: e.target.value }))}
+                      />
+                    </Grid>
+                  </Grid>
+                </Paper>
+              )}
 
               <Grid container spacing={2.5} alignItems="flex-start">
                 <Grid item xs={12} md={7}>
@@ -1867,9 +2194,27 @@ export default function AdminPanel() {
                       <TextField
                         fullWidth
                         size="small"
-                        label="Blog Topic (e.g. 50 Auspicious Sanskrit Baby Boy Names for 2026)"
+                        label="Blog Heading / Title (e.g. 50 Auspicious Sanskrit Baby Boy Names for 2026)"
                         value={aiTopic}
-                        onChange={(e) => setAiTopic(e.target.value)}
+                        onChange={(e) => {
+                          setAiTopic(e.target.value);
+                          if (aiPreviewImage) setAiPreviewImage('');
+                        }}
+                      />
+                      <FormControlLabel
+                        sx={{ mt: 0.4 }}
+                        control={
+                          <Checkbox
+                            size="small"
+                            checked={aiKeepExactHeading}
+                            onChange={(e) => setAiKeepExactHeading(e.target.checked)}
+                          />
+                        }
+                        label={
+                          <Typography variant="caption" color="text.secondary">
+                            Use this exact heading as the published blog title (and generate content &amp; image to match it)
+                          </Typography>
+                        }
                       />
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -1905,7 +2250,7 @@ export default function AdminPanel() {
                       />
                     </Grid>
 
-                    {/* Image Mode Toggle: Auto vs Custom */}
+                    {/* Image Mode Toggle: AI Generate vs Auto vs Custom */}
                     <Grid item xs={12}>
                       <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 1, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Cover Image Source
@@ -1913,11 +2258,20 @@ export default function AdminPanel() {
                       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
                         <Button
                           size="small"
+                          variant={aiImageMode === 'ai' ? 'contained' : 'outlined'}
+                          startIcon={<ImageIcon sx={{ fontSize: 16 }} />}
+                          onClick={() => setAiImageMode('ai')}
+                          sx={{ borderRadius: '2px' }}
+                        >
+                          AI Generate Image (DALL-E 3)
+                        </Button>
+                        <Button
+                          size="small"
                           variant={aiImageMode === 'auto' ? 'contained' : 'outlined'}
                           onClick={() => setAiImageMode('auto')}
                           sx={{ borderRadius: '2px' }}
                         >
-                          Auto-Pick Image from Topic
+                          Auto-Pick Topic Photo
                         </Button>
                         <Button
                           size="small"
@@ -1925,11 +2279,49 @@ export default function AdminPanel() {
                           onClick={() => setAiImageMode('custom')}
                           sx={{ borderRadius: '2px' }}
                         >
-                          Use My Own Image (Upload / URL)
+                          Upload / Custom URL
                         </Button>
                       </Box>
 
-                      {aiImageMode === 'auto' ? (
+                      {aiImageMode === 'ai' ? (
+                        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              disabled={aiImageGenerating}
+                              startIcon={aiImageGenerating ? <CircularProgress size={14} /> : <AutoFixHigh sx={{ fontSize: 16 }} />}
+                              onClick={handleGenerateCoverImageOnly}
+                              sx={{ borderRadius: '2px' }}
+                            >
+                              {aiImageGenerating
+                                ? 'Generating AI Image...'
+                                : aiPreviewImage
+                                ? 'Regenerate AI Image'
+                                : 'Preview AI Image Now'}
+                            </Button>
+                            {!siteData.admin?.openaiApiKey && (
+                              <Typography variant="caption" color="warning.main">
+                                Requires OpenAI (GPT) API key above
+                              </Typography>
+                            )}
+                          </Box>
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                size="small"
+                                checked={aiIncludeInlineImage}
+                                onChange={(e) => setAiIncludeInlineImage(e.target.checked)}
+                              />
+                            }
+                            label={
+                              <Typography variant="caption" color="text.secondary">
+                                Also generate a second inline AI illustration inside the article body
+                              </Typography>
+                            }
+                          />
+                        </Box>
+                      ) : aiImageMode === 'auto' ? (
                         <Button
                           size="small"
                           variant="outlined"
@@ -1966,11 +2358,11 @@ export default function AdminPanel() {
                         <Button
                           variant="contained"
                           disabled={aiGenerating}
-                          startIcon={<AutoFixHigh />}
+                          startIcon={aiGenerating ? <CircularProgress size={16} color="inherit" /> : <AutoFixHigh />}
                           onClick={() => handleGenerateAiBlog(false)}
                           sx={{ borderRadius: '2px' }}
                         >
-                          {aiGenerating ? 'Generating...' : 'Generate & Review in Editor'}
+                          {aiGenerating ? 'Generating Blog & Image...' : 'Generate & Review in Editor'}
                         </Button>
                         <Button
                           variant="outlined"
@@ -1978,7 +2370,7 @@ export default function AdminPanel() {
                           onClick={() => handleGenerateAiBlog(true)}
                           sx={{ borderRadius: '2px', borderColor: '#E91E8E', color: '#E91E8E' }}
                         >
-                          Generate &amp; Publish Directly
+                          Generate &amp; Publish Live
                         </Button>
                       </Box>
                     </Grid>
@@ -1995,8 +2387,9 @@ export default function AdminPanel() {
                       border: `1px solid ${custom.borderLight}`,
                       borderRadius: '2px',
                       overflow: 'hidden',
-                      height: 210,
+                      height: 220,
                       bgcolor: alpha('#008CA8', 0.04),
+                      position: 'relative',
                     }}
                   >
                     <Box
@@ -2004,11 +2397,31 @@ export default function AdminPanel() {
                       src={
                         aiImageMode === 'custom' && aiCustomImage.trim()
                           ? aiCustomImage.trim()
+                          : aiImageMode === 'ai' && aiPreviewImage
+                          ? aiPreviewImage
                           : pickAutoImageForTopic(aiTopic, aiCategory, aiImageSeed)
                       }
                       alt="Blog cover preview"
                       sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
+                    {aiImageMode === 'ai' && !aiPreviewImage && (
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          bottom: 8,
+                          left: 8,
+                          right: 8,
+                          px: 1.2,
+                          py: 0.6,
+                          bgcolor: 'rgba(15, 23, 42, 0.78)',
+                          color: '#fff',
+                          borderRadius: '2px',
+                          fontSize: '0.72rem',
+                        }}
+                      >
+                        DALL-E 3 will generate a custom cover image from your heading when you click Preview or Generate.
+                      </Box>
+                    )}
                   </Box>
                 </Grid>
               </Grid>
@@ -2541,8 +2954,32 @@ export default function AdminPanel() {
 
       {/* BLOG POST DIALOG */}
       <Dialog open={blogDialog.open} onClose={() => setBlogDialog({ open: false, index: -1, data: null })} maxWidth="md" fullWidth>
-        <DialogTitle sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700 }}>
-          {blogDialog.index >= 0 ? 'Edit Blog Post' : 'Create Blog Post'}
+        <DialogTitle sx={{ fontFamily: '"Philosopher", serif', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+          <span>{blogDialog.index >= 0 ? 'Edit Blog Post' : 'Create Blog Post'}</span>
+          {blogDialog.data && (
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={aiDialogGenerating}
+                startIcon={aiDialogGenerating ? <CircularProgress size={14} /> : <AutoFixHigh sx={{ fontSize: 16 }} />}
+                onClick={() => handleRegenerateDialogFromHeading('content')}
+                sx={{ borderRadius: '2px', fontSize: '0.74rem' }}
+              >
+                Regenerate Blog from Heading
+              </Button>
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={aiDialogGenerating}
+                startIcon={<ImageIcon sx={{ fontSize: 16 }} />}
+                onClick={() => handleRegenerateDialogFromHeading('image')}
+                sx={{ borderRadius: '2px', fontSize: '0.74rem', borderColor: '#008CA8', color: '#008CA8' }}
+              >
+                Generate Image for Heading
+              </Button>
+            </Box>
+          )}
         </DialogTitle>
         <DialogContent dividers>
           {blogDialog.data && (
@@ -2551,7 +2988,7 @@ export default function AdminPanel() {
                 <TextField
                   fullWidth
                   size="small"
-                  label="Title"
+                  label="Blog Heading / Title"
                   value={blogDialog.data.title || ''}
                   onChange={(e) => setBlogDialog((d) => ({ ...d, data: { ...d.data, title: e.target.value } }))}
                 />
@@ -2614,10 +3051,25 @@ export default function AdminPanel() {
                 <TextField
                   fullWidth
                   size="small"
-                  label="Featured Image URL"
+                  label="Featured Image URL (or Generated Data URL)"
                   value={blogDialog.data.featuredImage || ''}
                   onChange={(e) => setBlogDialog((d) => ({ ...d, data: { ...d.data, featuredImage: e.target.value } }))}
                 />
+                {blogDialog.data.featuredImage && (
+                  <Box
+                    component="img"
+                    src={blogDialog.data.featuredImage}
+                    alt="Blog cover preview"
+                    sx={{
+                      mt: 1,
+                      width: '100%',
+                      height: 110,
+                      objectFit: 'cover',
+                      borderRadius: '2px',
+                      border: `1px solid ${custom.borderLight}`,
+                    }}
+                  />
+                )}
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField

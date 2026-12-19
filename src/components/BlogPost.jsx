@@ -306,6 +306,17 @@ export default function BlogPost() {
               fontSize: '1.15rem',
               color: 'text.primary',
             },
+            '& figure': {
+              mx: 0,
+              my: 3.5,
+            },
+            '& img': {
+              maxWidth: '100%',
+              height: 'auto',
+              borderRadius: '4px',
+              display: 'block',
+              boxShadow: '0 4px 18px rgba(0,0,0,0.06)',
+            },
           }}
           dangerouslySetInnerHTML={{ __html: post.content }}
         />
