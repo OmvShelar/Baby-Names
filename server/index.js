@@ -20,7 +20,7 @@ app.use('/api', apiRoutes);
 const buildDir = path.join(__dirname, '..', 'build');
 if (fs.existsSync(buildDir)) {
   app.use(express.static(buildDir));
-  app.get('*', (req, res) => {
+  app.use((req, res) => {
     if (req.path.startsWith('/api/')) {
       return res.status(404).json({ error: 'API route not found.' });
     }
