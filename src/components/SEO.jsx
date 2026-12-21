@@ -17,7 +17,7 @@ export default function SEO({
   const { siteData } = useSiteData();
   const seo = siteData.seo;
 
-  const siteUrl = (seo.siteUrl || 'https://sweetbabynames.com').replace(/\/+$/, '');
+  const siteUrl = (seo.siteUrl || 'https://www.pickbabyname10.in').replace(/\/+$/, '');
   const resolvedDescription = description || seo.defaultDescription;
   const resolvedKeywords = keywords || seo.defaultKeywords;
   const rawImage = ogImage || seo.defaultImage || `${siteUrl}/logo.png`;
