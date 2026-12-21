@@ -23,8 +23,8 @@ export const DEFAULT_SITE_DATA = {
       'Explore 50,000+ auspicious, modern, Sanskrit, and astrological baby names for boys and girls with PickBaby Name. Detailed meanings, origins, zodiac (rashi) signs, and personalized favorites shortlist.',
     defaultKeywords:
       'PickBaby Name, baby names, boy names, girl names, indian baby names, modern baby names, sanskrit baby names, zodiac baby names, rashi baby names, 2026 baby names, baby name meanings, twin baby names',
-    siteUrl: 'https://sweetbabynames.com',
-    defaultImage: 'https://sweetbabynames.com/logo.png',
+    siteUrl: 'https://www.pickbabyname10.in',
+    defaultImage: 'https://www.pickbabyname10.in/logo.png',
   },
   home: {
     eyebrow: 'PICKBABY NAME ATELIER • 2026 COMPENDIUM',

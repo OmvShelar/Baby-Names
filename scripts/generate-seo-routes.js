@@ -4,7 +4,7 @@ const path = require('path');
 const ROOT_DIR = path.resolve(__dirname, '..');
 const BUILD_DIR = path.join(ROOT_DIR, 'build');
 const INDEX_HTML_PATH = path.join(BUILD_DIR, 'index.html');
-const SITE_URL = (process.env.SITE_URL || 'https://sweetbabynames.com').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://www.pickbabyname10.in').replace(/\/+$/, '');
 const DEFAULT_IMAGE = `${SITE_URL}/logo.png`;
 
 if (!fs.existsSync(INDEX_HTML_PATH)) {

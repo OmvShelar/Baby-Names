@@ -6,5 +6,5 @@ Disallow: /admin
 Disallow: /*?*sort=
 
 # Host and Sitemaps
-Host: https://sweetbabynames.com
-Sitemap: https://sweetbabynames.com/sitemap.xml
+Host: https://www.pickbabyname10.in
+Sitemap: https://www.pickbabyname10.in/sitemap.xml
