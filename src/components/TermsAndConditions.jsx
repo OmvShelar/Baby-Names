@@ -92,7 +92,7 @@ const SECTIONS = [
     title: 'Governing Law & Contact',
     content: [
       'These Terms & Conditions are governed by the laws of India, with jurisdiction in Kolhapur, Maharashtra.',
-      'For questions regarding these terms, permissions, or data concerns, please contact our atelier at pickbabyname@gmail.com or (+91) 7796196502.',
+      'For questions regarding these terms, permissions, or data concerns, please contact our atelier at pickbabyname@gmail.com or (+91) 9284042921.',
     ],
   },
 ];

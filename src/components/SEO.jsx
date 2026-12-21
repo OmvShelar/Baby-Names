@@ -142,7 +142,23 @@ export default function SEO({
     }
 
     scriptTag.textContent = JSON.stringify(finalSchema);
-  }, [fullTitle, resolvedDescription, resolvedKeywords, canonicalUrl, resolvedImage, siteUrl, ogType, schema, breadcrumbs, noIndex]);
+
+    // Optional Google AdSense integration (configured from /admin)
+    const adsenseId = (seo.adsenseClientId || '').trim();
+    if (adsenseId && !noIndex) {
+      setMeta('name', 'google-adsense-account', adsenseId);
+      const adsScriptId = 'pickbaby-adsense-script';
+      let adsScript = document.getElementById(adsScriptId);
+      if (!adsScript) {
+        adsScript = document.createElement('script');
+        adsScript.id = adsScriptId;
+        adsScript.async = true;
+        adsScript.crossOrigin = 'anonymous';
+        adsScript.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(adsenseId)}`;
+        document.head.appendChild(adsScript);
+      }
+    }
+  }, [fullTitle, resolvedDescription, resolvedKeywords, canonicalUrl, resolvedImage, siteUrl, ogType, schema, breadcrumbs, noIndex, seo.adsenseClientId]);
 
   return null;
 }

@@ -1044,6 +1044,14 @@ export default function AdminPanel() {
                     value={siteData.seo.defaultImage}
                     onChange={(e) => updateSection('seo', (p) => ({ ...p, defaultImage: e.target.value }))}
                   />
+                  <TextField
+                    fullWidth
+                    label="Google AdSense Publisher ID (Optional)"
+                    placeholder="ca-pub-xxxxxxxxxxxxxxxx"
+                    value={siteData.seo.adsenseClientId || ''}
+                    onChange={(e) => updateSection('seo', (p) => ({ ...p, adsenseClientId: e.target.value }))}
+                    helperText="Paste your ca-pub-... ID once approved by Google AdSense to auto-enable AdSense verification & ads across public pages."
+                  />
                 </Box>
               </Paper>
             </Grid>

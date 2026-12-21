@@ -98,6 +98,12 @@ const STATIC_ROUTES = [
     keywords: 'baby names shortlist, favorite baby names, saved baby names',
   },
   {
+    route: '/privacy-policy',
+    title: 'Privacy Policy & Advertising Disclosure | PickBaby Name',
+    description: 'Read the Privacy Policy, cookie usage, and Google AdSense advertising disclosure for PickBaby Name Atelier.',
+    keywords: 'PickBaby Name privacy policy, Google AdSense cookies, baby names privacy',
+  },
+  {
     route: '/admin',
     title: 'Admin Control Center | PickBaby Name Atelier',
     description: 'Private administration portal for PickBaby Name Atelier.',

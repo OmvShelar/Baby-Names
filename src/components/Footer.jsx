@@ -49,8 +49,8 @@ export default function Footer() {
       title: 'Atelier & Legal',
       links: [
         { label: 'About Our Atelier', path: '/about' },
+        { label: 'Privacy Policy', path: '/privacy-policy' },
         { label: 'Terms & Conditions', path: '/terms' },
-        { label: 'Admin Panel', path: '/admin' },
         { icon: <FiPhone />, label: footerData.phone, href: footerData.phoneHref },
         { icon: <FiMail />, label: footerData.email, href: footerData.emailHref },
         { icon: <FiMapPin />, label: footerData.location },
@@ -105,7 +105,17 @@ export default function Footer() {
                 { icon: <FaFacebookF size={14} />, href: footerData.facebookUrl, color: '#1877F2' },
                 { icon: <FaTwitter size={14} />, href: footerData.twitterUrl, color: '#1DA1F2' },
                 { icon: <FaInstagram size={14} />, href: footerData.instagramUrl, color: '#E4405F' },
-                { icon: <FaWhatsapp size={14} />, href: footerData.whatsappUrl, color: '#25D366' },
+                {
+                  icon: <FaWhatsapp size={14} />,
+                  href: (() => {
+                    const base = (footerData.whatsappUrl || 'https://wa.me/919284042921').trim();
+                    const msg = encodeURIComponent(
+                      siteData.branding?.whatsappMessage || 'Hello, I would like guidance on choosing a baby name'
+                    );
+                    return base.includes('text=') ? base : `${base}${base.includes('?') ? '&' : '?'}text=${msg}`;
+                  })(),
+                  color: '#25D366',
+                },
               ].map((social, i) => (
                 <IconButton
                   key={i}

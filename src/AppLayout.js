@@ -29,6 +29,7 @@ const Blogs = lazy(() => import('./components/Blogs'));
 const BlogPost = lazy(() => import('./components/BlogPost'));
 const AboutUs = lazy(() => import('./components/AboutUs'));
 const TermsAndConditions = lazy(() => import('./components/TermsAndConditions'));
+const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'));
 import {
   ManorHomeIcon,
   CrownPrinceIcon,
@@ -55,7 +56,7 @@ const NAV_ITEMS = [
 
 const WhatsAppButton = () => {
   const { siteData } = useSiteData();
-  const num = (siteData.branding?.whatsappNumber || '+917796196502').replace(/[^+\d]/g, '');
+  const num = (siteData.branding?.whatsappNumber || '+919284042921').replace(/[^\d]/g, '');
   const msg = encodeURIComponent(siteData.branding?.whatsappMessage || 'Hello, I would like guidance on choosing a baby name');
 
   return (
@@ -408,6 +409,7 @@ export default function AppLayout() {
                 <Route path="/blogs" element={<Blogs />} />
                 <Route path="/blogs/:slug" element={<BlogPost />} />
                 <Route path="/about" element={<AboutUs />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<TermsAndConditions />} />
                 <Route path="/favorites" element={<Favorites />} />
                 <Route

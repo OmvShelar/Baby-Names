@@ -14,7 +14,7 @@ export const DEFAULT_SITE_DATA = {
     brandPart2: 'Baby',
     brandPart3: 'Name',
     tagline: 'Name Atelier',
-    whatsappNumber: '+917796196502',
+    whatsappNumber: '+919284042921',
     whatsappMessage: 'Hello, I would like guidance on choosing a baby name',
   },
   seo: {
@@ -25,6 +25,7 @@ export const DEFAULT_SITE_DATA = {
       'PickBaby Name, baby names, boy names, girl names, indian baby names, modern baby names, sanskrit baby names, zodiac baby names, rashi baby names, 2026 baby names, baby name meanings, twin baby names',
     siteUrl: 'https://www.pickbabyname10.in',
     defaultImage: 'https://www.pickbabyname10.in/logo.png',
+    adsenseClientId: '',
   },
   home: {
     eyebrow: 'PICKBABY NAME ATELIER • 2026 COMPENDIUM',
@@ -349,7 +350,7 @@ export const DEFAULT_SITE_DATA = {
         title: 'Governing Law & Contact',
         content: [
           'These Terms & Conditions are governed by the laws of India, with jurisdiction in Kolhapur, Maharashtra.',
-          'For questions regarding these terms, permissions, or data concerns, please contact our atelier at pickbabyname@gmail.com or (+91) 7796196502.',
+          'For questions regarding these terms, permissions, or data concerns, please contact our atelier at pickbabyname@gmail.com or (+91) 9284042921.',
         ],
       },
     ],
@@ -357,15 +358,15 @@ export const DEFAULT_SITE_DATA = {
   footer: {
     description:
       'Curating meaningful nomenclature steeped in Vedic heritage, planetary constellations, and modern global sophistication for the next generation.',
-    phone: '(+91) 7796196502',
-    phoneHref: 'tel:+917796196502',
+    phone: '(+91) 9284042921',
+    phoneHref: 'tel:+919284042921',
     email: 'pickbabyname@gmail.com',
     emailHref: 'mailto:pickbabyname@gmail.com',
     location: 'Kolhapur, Maharashtra, India',
     facebookUrl: 'https://facebook.com',
     twitterUrl: 'https://twitter.com',
     instagramUrl: 'https://instagram.com',
-    whatsappUrl: 'https://wa.me/+917796196502',
+    whatsappUrl: 'https://wa.me/919284042921',
     copyrightText: 'PickBaby Name Atelier. Crafted for discerning parents worldwide.',
   },
   genderCategories: initialGenderCategories,
